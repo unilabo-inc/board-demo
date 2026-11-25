@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>売上・顧客ダッシュボード（デモ）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--band:#2D3383;--bandInk:#fff;--tabsBg:rgba(255,255,255,.14);--onAcc:#fff;--bg:#F6F7FB;--card:#fff;--main:#2D3383;--acc:#1E9C9E;--pale:#EEF0F8;--ink:#23243A;--muted:#5F6280;--line:#E1E4F0;--c1:#2D3383;--c2:#1E9C9E;--c3:#7B83D1;--c4:#9CD6D7;--warn:#C8553D;--up:#1E8A5A}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Noto Sans JP",sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.6}
+.band{background:var(--band);color:var(--bandInk);padding:18px 32px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.band .ttl{font-weight:900;font-size:20px;letter-spacing:.04em}
+.band .sub{font-size:13px;opacity:.85}
+.band .sp{flex:1}
+.tabs{display:flex;gap:6px;background:var(--tabsBg);padding:4px;border-radius:999px}
+.tabs button{border:0;background:none;color:var(--bandInk);font:inherit;font-weight:700;font-size:14px;padding:6px 18px;border-radius:999px;cursor:pointer}
+.tabs button.on{background:#fff;color:var(--main)}
+.wrap{max-width:1240px;margin:0 auto;padding:24px 32px 48px}
+.themebar{display:flex;align-items:center;gap:12px;justify-content:flex-end;margin-bottom:16px;font-size:13px;color:var(--muted)}
+.themebar .lab{font-weight:700}
+.sw{display:flex;align-items:center;gap:6px;border:2px solid var(--line);background:var(--card);border-radius:999px;padding:4px 12px 4px 5px;cursor:pointer;font:inherit;font-size:13px;color:var(--ink)}
+.sw.on{border-color:var(--main)}
+.sw i{width:18px;height:18px;border-radius:50%;display:inline-block}
+.sw i+i{margin-left:-10px;border:2px solid #fff}
+.ctrl{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:14px 20px;margin-bottom:18px}
+.ctrl .g{display:flex;align-items:center;gap:8px}
+.ctrl .gl{font-size:12.5px;font-weight:700;color:var(--muted)}
+.seg{display:flex;gap:4px;background:var(--pale);padding:3px;border-radius:99px}
+.seg button{border:0;background:none;font:inherit;font-size:13.5px;font-weight:700;color:var(--muted);padding:5px 14px;border-radius:99px;cursor:pointer}
+.seg button.on{background:var(--main);color:#fff}
+select.s{font:inherit;font-size:14px;font-weight:700;color:var(--ink);padding:6px 12px;border:2px solid var(--line);border-radius:99px;background:#fff}
+.card{background:var(--card);border:2px solid var(--line);border-radius:28px;padding:24px 26px}
+.card h3{font-size:16px;font-weight:900;color:var(--main);margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.card h3::before{content:"";width:6px;height:18px;border-radius:3px;background:var(--acc)}
+.card .note{font-size:12.5px;color:var(--muted);margin-bottom:14px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:18px}
+.kpi{padding:20px 22px}
+.kpi .k{font-size:13px;font-weight:700;color:var(--muted)}
+.kpi .v{font-size:30px;font-weight:900;color:var(--main);line-height:1.25;margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi .v small{font-size:15px;font-weight:700;margin-left:2px}
+.kpi .d{font-size:12.5px;color:var(--muted);margin-top:6px;min-height:20px}
+.dl{font-weight:900;font-size:13px;margin-right:6px}
+.dl.p{color:var(--up)}.dl.m{color:var(--warn)}
+.bar{height:8px;background:var(--pale);border-radius:99px;margin-top:10px;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--acc);border-radius:99px}
+.grid2{display:grid;grid-template-columns:1.6fr 1fr;gap:18px;margin-bottom:18px}
+.grid2e{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-bottom:18px}
+svg text{font-family:"Noto Sans JP",sans-serif}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.hb{display:grid;grid-template-columns:110px 1fr 80px;align-items:center;gap:10px;margin:9px 0;font-size:13.5px}
+.hb .t{height:14px;background:var(--pale);border-radius:99px;overflow:hidden}
+.hb .t span{display:block;height:100%;border-radius:99px}
+.hb .n{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.mb{margin:10px 0}.mb .top{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px}
+.mb .t{height:12px;background:var(--pale);border-radius:99px;overflow:hidden}.mb .t span{display:block;height:100%;border-radius:99px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12.5px;color:var(--muted);font-weight:700;text-align:left;padding:8px 10px;border-bottom:2px solid var(--line);white-space:nowrap}
+td{padding:10px 10px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}
+td.r,th.r{text-align:right}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;border-radius:99px;background:var(--pale);color:var(--main)}
+.tag.w{background:#FBEAE6;color:var(--warn)}
+.flag{display:inline-block;font-size:11.5px;font-weight:900;padding:2px 9px;border-radius:99px;background:var(--warn);color:#fff;margin-left:6px;vertical-align:1px}
+tr.fl td{background:#FFF8F6}
+.btn{display:inline-block;border:0;font:inherit;font-weight:700;font-size:13px;padding:5px 13px;border-radius:99px;background:var(--acc);color:var(--onAcc);cursor:pointer}
+.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.more{border:2px solid var(--line);background:#fff;color:var(--main);font:inherit;font-weight:700;font-size:13px;padding:6px 14px;border-radius:99px;cursor:pointer;white-space:nowrap}
+.more:hover{border-color:var(--main)}
+.rk{display:inline-flex;width:24px;height:24px;border-radius:50%;align-items:center;justify-content:center;font-size:12px;font-weight:900;background:var(--pale);color:var(--main)}
+.rk.t{background:var(--acc);color:var(--onAcc)}
+.rule{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--pale);border-radius:16px;padding:10px 16px;font-size:13.5px;margin-bottom:18px}
+.rule b{color:var(--main)}
+.rule input{width:62px;font:inherit;font-weight:700;font-size:14px;padding:3px 8px;border:2px solid var(--line);border-radius:10px;text-align:right}
+.rule .sm{font-size:12px;color:var(--muted);margin-left:auto}
+.ltools{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:10px}
+.ltools input{font:inherit;font-size:14px;padding:8px 14px;border:2px solid var(--line);border-radius:99px;min-width:220px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{font:inherit;font-size:14px;font-weight:700;padding:8px 16px;border-radius:99px;border:2px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.chips button.on{background:var(--main);border-color:var(--main);color:#fff}
+.layout{display:block}
+.ctrl{position:sticky;top:10px;z-index:20;box-shadow:0 6px 18px rgba(30,35,80,.08)}
+.ctrl .pos{margin-left:auto}
+body.side .wrap{max-width:1440px}
+body.side .layout{display:grid;grid-template-columns:236px minmax(0,1fr);gap:20px;align-items:start}
+body.side .ctrl{flex-direction:column;align-items:stretch;gap:18px;padding:20px 18px;top:16px;margin-bottom:0}
+body.side .ctrl .g{flex-direction:column;align-items:stretch;gap:6px}
+body.side .ctrl .seg{flex-wrap:wrap;border-radius:16px}
+body.side .ctrl .seg button{flex:1 1 auto}
+body.side #c-store{display:grid;grid-template-columns:1fr 1fr}
+.grid2>*,.grid2e>*,.grid3>*,.kpis>*{min-width:0}
+body.side .kpi .v{font-size:26px}
+body.side .ctrl select.s{width:100%}
+body.side .ctrl .pos{margin-left:0;border-top:2px solid var(--line);padding-top:14px}
+body.side.noctrl .layout{display:block}
+@media(max-width:1500px){body.side .grid2e{grid-template-columns:1fr}}
+@media(max-width:900px){.ctrl{position:static!important;box-shadow:none}body.side .layout{display:block}body.side .ctrl{flex-direction:row;flex-wrap:wrap}body.side .ctrl .g{flex-direction:row;align-items:center}.ctrl .pos{display:none!important}}
+.hitbtn{display:block;width:100%;text-align:left;border:2px solid var(--line);background:#fff;border-radius:14px;padding:10px 14px;margin-top:8px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink)}
+.hitbtn:hover{border-color:var(--acc)}.hitbtn b{color:var(--main)}
+.submit:disabled{opacity:.5}
+#tip{position:fixed;z-index:50;pointer-events:none;background:var(--ink);color:#fff;font-size:13px;font-weight:700;padding:6px 12px;border-radius:10px;white-space:nowrap;opacity:0;transition:opacity .12s;transform:translate(-50%,calc(-100% - 10px))}
+#tip.on{opacity:1}
+.tipb{cursor:pointer}
+.tipb:hover{opacity:.85}
+.foot{text-align:center;font-size:12px;color:var(--muted);margin-top:28px}
+.form{max-width:640px;margin:0 auto}
+.form .card{padding:28px 30px}
+.f{margin-bottom:18px}
+.f label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:6px}
+.f input,.f select{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink)}
+.f input:focus,.f select:focus{outline:none;border-color:var(--acc)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.hit{background:var(--pale);border-radius:14px;padding:12px 16px;font-size:14px;margin-top:8px;display:none}
+.hit b{color:var(--main)}
+.submit{width:100%;font:inherit;font-weight:900;font-size:17px;padding:15px;border:0;border-radius:16px;background:var(--main);color:#fff;cursor:pointer;margin-top:6px}
+.timer{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.pill{font-size:12.5px;font-weight:700;background:var(--pale);color:var(--main);padding:4px 12px;border-radius:99px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 22px;border-radius:99px;font-size:14px;opacity:0;transition:.3s;pointer-events:none}
+.toast.on{opacity:1}
+.hide{display:none!important}
+.mini{display:inline-block;height:8px;border-radius:99px;background:var(--c1);vertical-align:middle;margin-left:8px}
+@media(max-width:900px){.kpis{grid-template-columns:1fr 1fr}.grid2,.grid2e,.grid3{grid-template-columns:1fr}.wrap{padding:18px 14px 40px}.band{padding:16px}.themebar{flex-wrap:wrap;justify-content:flex-start}}
+</style>
+</head>
+<body>
+<div class="band">
+  <div><div class="ttl">売上・顧客ダッシュボード</div><div class="sub" id="subt">読み込み中…</div></div>
+  <div class="sp"></div>
+  <div class="tabs"><button class="on" data-v="dash">ダッシュボード</button><button data-v="trend">推移</button><button data-v="input">会計時の入力</button></div>
+</div>
+
+<div class="wrap">
+
+  <div class="layout">
+  <aside class="ctrl" id="ctrl">
+    <div class="g"><span class="gl">店舗</span><div class="seg" id="c-store"></div></div>
+    <div class="g"><span class="gl">単位</span><div class="seg" id="c-unit"><button data-u="m" class="on">月</button><button data-u="w">週</button></div></div>
+    <div class="g"><span class="gl">期間</span><select class="s" id="c-per"></select></div>
+    <div class="g"><span class="gl">比べる相手</span><div class="seg" id="c-cmp"><button data-c="prev" class="on" id="cmp-prev">前月</button><button data-c="yoy" id="cmp-yoy">前年同月</button></div></div>
+    <div class="g pos"><span class="gl">バーの位置</span><div class="seg" id="c-pos"><button data-p="top">上</button><button data-p="side">左</button></div></div>
+  </aside>
+  <main class="mainc">
+
+  <section id="v-dash">
+    <div class="kpis">
+      <div class="card kpi"><div class="k" id="k1l">売上</div><div class="v" id="k1"></div><div class="bar" id="k1b"><span></span></div><div class="d" id="k1d"></div></div>
+      <div class="card kpi"><div class="k">来店数</div><div class="v" id="k2"></div><div class="d" id="k2d"></div></div>
+      <div class="card kpi"><div class="k">新規のお客さま</div><div class="v" id="k3"></div><div class="d" id="k3d"></div></div>
+      <div class="card kpi"><div class="k">客単価</div><div class="v" id="k4"></div><div class="d" id="k4d"></div></div>
+    </div>
+
+    <div class="card" id="storecmp" style="margin-bottom:18px">
+      <h3>店舗の比較</h3><div class="note" id="sc-note"></div>
+      <div style="overflow-x:auto"><table><thead><tr><th>店舗</th><th class="r">売上</th><th class="r">比較</th><th class="r">目標達成</th><th class="r">来店数</th><th class="r">新規</th><th class="r">リピート率</th><th class="r">客単価</th><th class="r">要フォロー</th></tr></thead><tbody id="tb-sc"></tbody></table></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card"><h3 id="sales-h">売上の推移</h3><div class="note" id="sales-n"></div><div id="ch-sales"></div><div class="legend" id="lg-sales"></div></div>
+      <div class="card"><h3>新規のお客さまの入口</h3><div class="note" id="chan-n"></div><div id="ch-chan"></div></div>
+    </div>
+
+    <div class="grid3">
+      <div class="card"><h3>来店の内訳</h3><div class="note">新規・回数券の消化・その他（都度払いなど）</div><div id="ch-mix"></div><div class="legend"><span><i style="background:var(--c2)"></i>新規</span><span><i style="background:var(--c1)"></i>回数券の消化</span><span><i style="background:var(--c4)"></i>その他</span></div></div>
+      <div class="card"><h3>メニュー別の売上</h3><div class="note" id="menu-n"></div><div id="ch-menu"></div></div>
+      <div class="card"><h3>年代</h3><div class="note">顧客数</div><div id="ch-age"></div></div>
+    </div>
+
+    <div class="rule" id="rule">
+      <span class="flag" style="margin:0">要フォロー</span>
+      <span>LTVが上位 <b id="r-top"></b> かつ 最後の来店から <b id="r-days"></b></span>
+      <span class="sm">条件はスプレッドシートの「設定」タブで変更します（オーナー・店長のみ）</span>
+    </div>
+
+    <div class="grid2e">
+      <div class="card">
+        <div class="hd"><div><h3>ロイヤルカスタマー</h3><div class="note">LTVの高い順・上位10名（お名前は仮のものです）</div></div><button class="more" onclick="openList('royal')">全件を見る →</button></div>
+        <div style="overflow-x:auto"><table><thead><tr><th>#</th><th>お名前</th><th class="r">LTV</th><th class="r">来店</th><th>最終来店</th></tr></thead><tbody id="tb-royal"></tbody></table></div>
+      </div>
+      <div class="card">
+        <div class="hd"><div><h3>声をかけたいお客さま</h3><div class="note" id="churn-n"></div></div><button class="more" onclick="openList('churn')">全件を見る →</button></div>
+        <div style="overflow-x:auto"><table><thead><tr><th>お名前</th><th class="r">経過</th><th class="r">LTV</th><th class="r">来店</th><th></th></tr></thead><tbody id="tb-churn"></tbody></table></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="v-list" class="hide">
+    <div class="card">
+      <div class="hd" style="margin-bottom:14px"><div><h3>顧客一覧</h3><div class="note" id="l-note"></div></div><button class="more" onclick="show('dash')">← ダッシュボードに戻る</button></div>
+      <div class="ltools"><div class="chips" id="l-tabs"><button data-f="royal">ロイヤル順</button><button data-f="follow">要フォロー</button><button data-f="churn">声かけ候補</button><button data-f="all">すべて（初回来店順）</button></div><input id="l-q" placeholder="お名前で絞り込み"></div>
+      <div style="overflow-x:auto"><table><thead><tr><th>#</th><th>お名前</th><th>店舗</th><th>年代</th><th>初回来店</th><th>最終来店</th><th class="r">経過</th><th class="r">来店回数</th><th class="r">LTV</th><th>よく受けるメニュー</th><th>入口</th></tr></thead><tbody id="tb-list"></tbody></table></div>
+    </div>
+  </section>
+
+  <section id="v-trend" class="hide">
+    <div class="card">
+      <h3 id="tr-h">推移</h3><div class="note" id="tr-n"></div>
+      <div style="overflow-x:auto"><table><thead><tr><th>期間</th><th class="r">売上</th><th></th><th class="r" id="tr-prev">前月比</th><th class="r" id="tr-yoy">前年同月比</th><th class="r">来店数</th><th class="r">新規</th><th class="r">リピート率</th><th class="r">客単価</th></tr></thead><tbody id="tb-trend"></tbody></table></div>
+    </div>
+  </section>
+
+  <section id="v-input" class="hide">
+    <div class="form">
+      <div class="card">
+        <div class="timer"><h3 style="margin:0">会計時の入力</h3><span class="pill">目安 30秒</span></div>
+        <div class="row2">
+          <div class="f"><label>店舗</label><select id="f-store"></select></div>
+          <div class="f"><label>来店日</label><input type="date" id="f-date"></div>
+        </div>
+        <div class="f"><label>お名前（カナ）または電話番号の下4桁</label>
+          <input id="q" placeholder="例：ヤマダ / 1234" autocomplete="off">
+          <div id="hits"></div>
+          <div class="hit" id="sel"></div>
+          <button class="more" id="newbtn" style="margin-top:10px">＋ 新しいお客さま</button>
+          <div id="newc" class="hide" style="margin-top:12px">
+            <div class="row2">
+              <div class="f"><label>お名前（カナ）</label><input id="n-kana" placeholder="ヤマダ ユイ"></div>
+              <div class="f"><label>電話番号の下4桁</label><input id="n-tel" inputmode="numeric" maxlength="4" placeholder="1234"></div>
+            </div>
+            <div class="row2">
+              <div class="f"><label>年代</label><select id="n-age"><option value="">—</option><option>10代</option><option>20代</option><option>30代</option><option>40代</option><option>50代</option><option>60代</option><option>70代〜</option></select></div>
+              <div class="f"><label>性別</label><div class="chips" data-g="sex"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="f"><label>メニュー</label><div class="chips" data-g="menu"></div></div>
+        <div class="f"><label>支払い区分</label><div class="chips" data-g="kind"></div></div>
+        <div class="row2">
+          <div class="f"><label>金額（円）</label><input id="f-amt" inputmode="numeric" placeholder="6700"></div>
+          <div class="f"><label>支払い方法</label><div class="chips" data-g="method"></div></div>
+        </div>
+        <div class="f"><label>今日の予約の経路</label><div class="chips" data-g="ch"></div></div>
+        <div class="row2">
+          <div class="f"><label>担当（任意）</label><select id="f-staff"></select></div>
+          <div class="f"><label>メモ（任意）</label><input id="f-memo" placeholder="来月結婚式 など"></div>
+        </div>
+        <button class="submit" id="save">記録する</button>
+      </div>
+      <p class="foot">記録は「来店記録」シートに1来店1行で追加されます。新しいお客さまは「顧客台帳」にも登録されます。</p>
+    </div>
+  </section>
+
+  </main>
+  </div>
+
+  <div class="foot"><button class="more" id="pvbtn">色見本を試す</button><div id="pv" class="hide" style="margin-top:12px"><div id="sws" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"></div><div style="margin-top:8px">プレビューのみで保存はされません。本番の色はスプレッドシートの「設定」タブの「色テーマ」で決めます</div></div>
+  <p style="margin-top:14px">UNILABO｜売上・顧客管理（試作）｜データはすべてダミーです（お名前は仮名）</p></div>
+</div>
+<div class="toast" id="toast"></div>
+<div id="tip"></div>
+<div id="loading" style="position:fixed;inset:0;background:rgba(246,247,251,.85);display:flex;align-items:center;justify-content:center;font-weight:700;color:#5F6280;z-index:99">データを読み込んでいます…</div>
+
+<script>
+const __D={"base": 1735689600000, "stores": ["本店", "2号店", "3号店"], "goals": [500000, 400000, 300000], "menus": ["小顔", "小顔＋首肩", "整体", "小顔＋エクソソーム", "小顔＋首肩＋エクソソーム"], "chs": ["HPB", "LINE", "Meta", "OZ", "紹介"], "kinds": ["都度", "購入", "消化", "更新"], "options": {"メニュー": ["小顔", "小顔＋首肩", "整体", "小顔＋エクソソーム", "小顔＋首肩＋エクソソーム"], "予約経路": ["HPB", "LINE", "Meta", "OZ", "紹介"], "担当": ["スタッフA", "スタッフB", "スタッフC"], "支払い方法": ["カード", "現金", "QR"]}, "cust": [["ヒラノ チカ", "20代", 0, "C0001"], ["ムラカミ エミ", "50代", 0, "C0002"], ["オカダ サヤカ", "50代", 0, "C0003"], ["キムラ リエ", "30代", 0, "C0004"], ["トヨタ エミ", "30代", 0, "C0005"], ["キタ ノゾミ", "50代", 0, "C0006"], ["ウエダ カナ", "40代", 0, "C0007"], ["ヤマダ ミサキ", "50代", 0, "C0008"], ["オカダ ハルカ", "60代", 0, "C0009"], ["カトウ サヤカ", "30代", 0, "C0010"], ["ヤマダ エミ", "40代", 0, "C0011"], ["タケウチ サキ", "50代", 0, "C0012"], ["チバ ナツミ", "30代", 0, "C0013"], ["エンドウ ナツミ", "50代", 0, "C0014"], ["トヨタ レイ", "30代", 0, "C0015"], ["エンドウ ハルカ", "30代", 0, "C0016"], ["ウエダ サヤカ", "40代", 0, "C0017"], ["コバヤシ ミホ", "50代", 0, "C0018"], ["モリタ チカ", "30代", 0, "C0019"], ["サカイ サキ", "40代", 0, "C0020"], ["タケウチ ミホ", "50代", 0, "C0021"], ["ソノダ ナナ", "30代", 0, "C0022"], ["キムラ ナツミ", "30代", 0, "C0023"], ["タケウチ ノゾミ", "40代", 0, "C0024"], ["マエダ サキ", "40代", 0, "C0025"], ["ソノダ カナ", "50代", 0, "C0026"], ["タケウチ エミ", "40代", 0, "C0027"], ["ハラ ノゾミ", "30代", 0, "C0028"], ["カワイ サヤカ", "50代", 0, "C0029"], ["ヤマダ ユイ", "50代", 0, "C0030"], ["ワタナベ ナツミ", "30代", 0, "C0031"], ["ワタナベ リエ", "40代", 0, "C0032"], ["ハヤシ ハルカ", "40代", 0, "C0033"], ["スギモト ハルカ", "50代", 0, "C0034"], ["カトウ ナツミ", "30代", 0, "C0035"], ["ハヤシ ユミ", "30代", 0, "C0036"], ["カワイ ユイ", "50代", 0, "C0037"], ["ヨシダ ミホ", "50代", 0, "C0038"], ["ナガイ カナ", "40代", 0, "C0039"], ["クボタ ユミ", "30代", 0, "C0040"], ["モリタ ナナ", "30代", 0, "C0041"], ["フジイ チカ", "30代", 0, "C0042"], ["カワイ ミサキ", "30代", 0, "C0043"], ["ソノダ ナツミ", "50代", 0, "C0044"], ["ヒラノ ユイ", "30代", 0, "C0045"], ["ホンダ メグミ", "40代", 0, "C0046"], ["カワイ ナツミ", "30代", 0, "C0047"], ["ワタナベ カナ", "40代", 0, "C0048"], ["カトウ マイ", "50代", 0, "C0049"], ["オオノ カナ", "40代", 0, "C0050"], ["エンドウ ミホ", "30代", 0, "C0051"], ["タケウチ トモコ", "40代", 0, "C0052"], ["ノムラ レイ", "50代", 0, "C0053"], ["ホンダ アヤ", "40代", 0, "C0054"], ["シミズ メグミ", "30代", 0, "C0055"], ["クボタ アカネ", "50代", 0, "C0056"], ["エンドウ ノゾミ", "40代", 0, "C0057"], ["ノムラ チカ", "40代", 0, "C0058"], ["ツジ レイ", "30代", 0, "C0059"], ["ムラカミ アカネ", "40代", 0, "C0060"], ["カトウ ナナ", "50代", 0, "C0061"], ["ヨシダ レイ", "30代", 0, "C0062"], ["ソノダ マイ", "50代", 0, "C0063"], ["コバヤシ ミサキ", "40代", 0, "C0064"], ["モリタ リエ", "40代", 0, "C0065"], ["ミヤケ ハルカ", "40代", 0, "C0066"], ["サイトウ カナ", "40代", 0, "C0067"], ["スギモト チカ", "50代", 0, "C0068"], ["チバ ハルカ", "30代", 0, "C0069"], ["アオキ アカネ", "30代", 0, "C0070"], ["トヨタ ナナ", "40代", 0, "C0071"], ["ナカムラ ミホ", "30代", 0, "C0072"], ["アオキ チカ", "50代", 0, "C0073"], ["モリタ サヤカ", "50代", 0, "C0074"], ["マエダ メグミ", "40代", 0, "C0075"], ["タケウチ ユイ", "20代", 0, "C0076"], ["コバヤシ ユミ", "50代", 0, "C0077"], ["ハラ エミ", "40代", 0, "C0078"], ["ワタナベ サヤカ", "30代", 0, "C0079"], ["ムラカミ レイ", "50代", 0, "C0080"], ["キムラ アカネ", "30代", 0, "C0081"], ["セキ カナ", "20代", 0, "C0082"], ["タナカ トモコ", "40代", 0, "C0083"], ["シミズ サキ", "40代", 0, "C0084"], ["フジイ メグミ", "30代", 0, "C0085"], ["エンドウ サキ", "40代", 0, "C0086"], ["アオキ ナツミ", "40代", 0, "C0087"], ["サイトウ サヤカ", "60代", 0, "C0088"], ["ハラ アヤ", "50代", 0, "C0089"], ["オカダ ノゾミ", "30代", 0, "C0090"], ["ハラ レイ", "20代", 0, "C0091"], ["サイトウ マイ", "30代", 0, "C0092"], ["マエダ アカネ", "30代", 0, "C0093"], ["クボタ サキ", "50代", 0, "C0094"], ["カワイ トモコ", "40代", 0, "C0095"], ["オオノ アカネ", "30代", 0, "C0096"], ["ハヤシ カナ", "40代", 0, "C0097"], ["サイトウ サキ", "40代", 0, "C0098"], ["フジイ マイ", "50代", 0, "C0099"], ["オオノ ナナ", "50代", 0, "C0100"], ["コンドウ アヤ", "50代", 0, "C0101"], ["タナカ ユミ", "40代", 0, "C0102"], ["マエダ チカ", "30代", 0, "C0103"], ["サカイ アヤ", "40代", 0, "C0104"], ["コンドウ ミホ", "40代", 0, "C0105"], ["コンドウ リエ", "30代", 0, "C0106"], ["シミズ リエ", "40代", 0, "C0107"], ["チバ サヤカ", "40代", 0, "C0108"], ["サカイ ユミ", "50代", 0, "C0109"], ["フジイ ハルカ", "30代", 0, "C0110"], ["チバ ノゾミ", "50代", 0, "C0111"], ["コンドウ アカネ", "30代", 0, "C0112"], ["イトウ マイ", "40代", 0, "C0113"], ["オオノ マイ", "30代", 0, "C0114"], ["セキ メグミ", "50代", 0, "C0115"], ["ホンダ トモコ", "50代", 0, "C0116"], ["ホンダ リエ", "40代", 0, "C0117"], ["カトウ ハルカ", "40代", 0, "C0118"], ["キムラ ハルカ", "40代", 0, "C0119"], ["オオノ ノゾミ", "30代", 0, "C0120"], ["フジイ ノゾミ", "50代", 0, "C0121"], ["ホンダ カナ", "20代", 1, "C0122"], ["ミヤケ ノゾミ", "50代", 1, "C0123"], ["カトウ レイ", "50代", 1, "C0124"], ["シミズ ナナ", "30代", 1, "C0125"], ["サイトウ ナツミ", "30代", 1, "C0126"], ["ハラ メグミ", "50代", 1, "C0127"], ["ソノダ チカ", "40代", 1, "C0128"], ["コンドウ チカ", "60代", 1, "C0129"], ["タナカ アヤ", "30代", 1, "C0130"], ["キタ ハルカ", "40代", 1, "C0131"], ["ナカムラ サヤカ", "50代", 1, "C0132"], ["エンドウ リエ", "30代", 1, "C0133"], ["コンドウ ミサキ", "50代", 1, "C0134"], ["コバヤシ サヤカ", "30代", 1, "C0135"], ["スギモト メグミ", "40代", 1, "C0136"], ["サイトウ アカネ", "30代", 1, "C0137"], ["ソノダ エミ", "40代", 1, "C0138"], ["コンドウ サヤカ", "50代", 1, "C0139"], ["ツジ ノゾミ", "30代", 1, "C0140"], ["キタ トモコ", "30代", 1, "C0141"], ["ヨシダ ユイ", "40代", 1, "C0142"], ["キタ サヤカ", "40代", 1, "C0143"], ["ツジ ユミ", "50代", 1, "C0144"], ["ヨシダ チカ", "40代", 1, "C0145"], ["ツジ ミサキ", "30代", 1, "C0146"], ["サイトウ リエ", "50代", 1, "C0147"], ["シミズ ハルカ", "40代", 1, "C0148"], ["ムラカミ ユイ", "50代", 1, "C0149"], ["ヒラノ カナ", "40代", 1, "C0150"], ["キムラ カナ", "50代", 1, "C0151"], ["スギモト マイ", "30代", 1, "C0152"], ["ナカムラ レイ", "30代", 1, "C0153"], ["エンドウ ナナ", "50代", 1, "C0154"], ["カトウ メグミ", "50代", 1, "C0155"], ["ナカムラ サキ", "40代", 1, "C0156"], ["ヨシダ ユミ", "30代", 1, "C0157"], ["ナカムラ エミ", "30代", 1, "C0158"], ["ムラカミ ユミ", "30代", 1, "C0159"], ["チバ ユイ", "50代", 1, "C0160"], ["ムラカミ リエ", "30代", 1, "C0161"], ["アオキ カナ", "40代", 1, "C0162"], ["ヒラノ ハルカ", "50代", 1, "C0163"], ["ホンダ ナナ", "30代", 1, "C0164"], ["ニシダ ユミ", "50代", 1, "C0165"], ["ナガイ レイ", "30代", 1, "C0166"], ["サイトウ ミホ", "40代", 1, "C0167"], ["キタ ナツミ", "50代", 1, "C0168"], ["トヨタ ハルカ", "40代", 1, "C0169"], ["ミヤケ トモコ", "40代", 1, "C0170"], ["サカイ ハルカ", "50代", 1, "C0171"], ["カトウ ユミ", "30代", 1, "C0172"], ["オカダ アカネ", "50代", 1, "C0173"], ["ウエダ メグミ", "40代", 1, "C0174"], ["ハラ ナツミ", "40代", 1, "C0175"], ["ノムラ トモコ", "40代", 1, "C0176"], ["オカダ ナツミ", "40代", 1, "C0177"], ["ナガイ ユミ", "50代", 1, "C0178"], ["マエダ ハルカ", "30代", 1, "C0179"], ["ムラカミ アヤ", "30代", 1, "C0180"], ["ナカムラ リエ", "40代", 1, "C0181"], ["ヤマダ ユミ", "50代", 1, "C0182"], ["ソノダ サヤカ", "40代", 1, "C0183"], ["ノムラ アカネ", "40代", 1, "C0184"], ["ハヤシ アカネ", "20代", 1, "C0185"], ["フジイ トモコ", "50代", 1, "C0186"], ["ナカムラ ナツミ", "50代", 1, "C0187"], ["フジイ エミ", "40代", 1, "C0188"], ["チバ チカ", "30代", 1, "C0189"], ["ウエダ ミホ", "20代", 1, "C0190"], ["トヨタ ノゾミ", "40代", 1, "C0191"], ["アオキ サヤカ", "40代", 1, "C0192"], ["ソノダ ハルカ", "30代", 1, "C0193"], ["エンドウ アヤ", "40代", 1, "C0194"], ["ムラカミ ノゾミ", "40代", 1, "C0195"], ["ハヤシ ノゾミ", "50代", 1, "C0196"], ["キムラ メグミ", "30代", 1, "C0197"], ["チバ アカネ", "20代", 1, "C0198"], ["ナガイ チカ", "60代", 1, "C0199"], ["ハヤシ レイ", "50代", 1, "C0200"], ["ソノダ ノゾミ", "40代", 1, "C0201"], ["ヤマダ カナ", "30代", 1, "C0202"], ["セキ ユイ", "30代", 1, "C0203"], ["ウエダ マイ", "40代", 1, "C0204"], ["ニシダ ミホ", "40代", 1, "C0205"], ["ワタナベ レイ", "50代", 1, "C0206"], ["セキ レイ", "50代", 1, "C0207"], ["オオノ サヤカ", "40代", 1, "C0208"], ["ハラ カナ", "30代", 1, "C0209"], ["ワタナベ メグミ", "30代", 1, "C0210"], ["ノムラ ミホ", "40代", 1, "C0211"], ["セキ トモコ", "40代", 1, "C0212"], ["マエダ ユミ", "40代", 1, "C0213"], ["タケウチ リエ", "50代", 1, "C0214"], ["マエダ ノゾミ", "30代", 1, "C0215"], ["ヤマダ ナナ", "40代", 1, "C0216"], ["ムラカミ ナツミ", "30代", 1, "C0217"], ["シミズ チカ", "50代", 1, "C0218"], ["ハラ リエ", "50代", 1, "C0219"], ["ノムラ ナナ", "40代", 1, "C0220"], ["キムラ レイ", "40代", 1, "C0221"], ["ウエダ レイ", "40代", 1, "C0222"], ["ウエダ ユイ", "30代", 1, "C0223"], ["ミヤケ リエ", "50代", 1, "C0224"], ["ツジ トモコ", "20代", 1, "C0225"], ["ムラカミ サキ", "50代", 1, "C0226"], ["カトウ トモコ", "30代", 1, "C0227"], ["カトウ エミ", "30代", 1, "C0228"], ["イトウ カナ", "50代", 1, "C0229"], ["チバ カナ", "30代", 1, "C0230"], ["ナカムラ ナナ", "30代", 1, "C0231"], ["ニシダ トモコ", "40代", 1, "C0232"], ["タナカ ナツミ", "30代", 1, "C0233"], ["ツジ ユイ", "40代", 1, "C0234"], ["スギモト レイ", "50代", 1, "C0235"], ["ミヤケ ナナ", "30代", 1, "C0236"], ["ヨシダ サヤカ", "40代", 1, "C0237"], ["マエダ マイ", "40代", 1, "C0238"], ["タケウチ チカ", "50代", 1, "C0239"], ["ノムラ ユミ", "40代", 1, "C0240"], ["ノムラ メグミ", "50代", 1, "C0241"], ["キタ リエ", "50代", 1, "C0242"], ["カワイ ハルカ", "30代", 1, "C0243"], ["チバ ミサキ", "40代", 1, "C0244"], ["ヨシダ サキ", "40代", 1, "C0245"], ["ムラカミ マイ", "30代", 1, "C0246"], ["トヨタ トモコ", "50代", 1, "C0247"], ["モリタ メグミ", "30代", 1, "C0248"], ["ヨシダ ナナ", "30代", 1, "C0249"], ["エンドウ マイ", "40代", 1, "C0250"], ["セキ ナナ", "30代", 1, "C0251"], ["サカイ アカネ", "40代", 1, "C0252"], ["アオキ アヤ", "50代", 1, "C0253"], ["タナカ レイ", "50代", 1, "C0254"], ["タケウチ ナナ", "40代", 1, "C0255"], ["サカイ カナ", "30代", 1, "C0256"], ["キムラ ノゾミ", "50代", 1, "C0257"], ["ホンダ マイ", "40代", 1, "C0258"], ["マエダ ユイ", "30代", 1, "C0259"], ["キタ アカネ", "40代", 1, "C0260"], ["イトウ ミサキ", "50代", 1, "C0261"], ["スギモト アカネ", "40代", 1, "C0262"], ["カトウ アカネ", "40代", 1, "C0263"], ["ムラカミ カナ", "40代", 1, "C0264"], ["ナカムラ ミサキ", "40代", 1, "C0265"], ["サカイ メグミ", "40代", 1, "C0266"], ["トヨタ ユイ", "50代", 1, "C0267"], ["ソノダ ユイ", "30代", 1, "C0268"], ["ヒラノ ノゾミ", "40代", 1, "C0269"], ["ミヤケ チカ", "30代", 1, "C0270"], ["キムラ マイ", "50代", 1, "C0271"], ["ワタナベ アヤ", "40代", 1, "C0272"], ["チバ ナナ", "50代", 1, "C0273"], ["ムラカミ ナナ", "20代", 1, "C0274"], ["アオキ レイ", "50代", 1, "C0275"], ["ワタナベ ノゾミ", "40代", 1, "C0276"], ["モリタ ミサキ", "30代", 1, "C0277"], ["ホンダ ミサキ", "50代", 1, "C0278"], ["ホンダ ハルカ", "30代", 1, "C0279"], ["ハヤシ ユイ", "40代", 1, "C0280"], ["エンドウ カナ", "40代", 1, "C0281"], ["ソノダ ミホ", "40代", 1, "C0282"], ["ソノダ サキ", "50代", 1, "C0283"], ["コバヤシ アカネ", "30代", 1, "C0284"], ["オオノ トモコ", "20代", 1, "C0285"], ["ツジ アカネ", "60代", 1, "C0286"], ["カワイ ミホ", "30代", 1, "C0287"], ["キムラ ユミ", "50代", 1, "C0288"], ["ノムラ ミサキ", "40代", 1, "C0289"], ["ホンダ ノゾミ", "30代", 1, "C0290"], ["ウエダ ノゾミ", "30代", 1, "C0291"], ["ハラ チカ", "40代", 1, "C0292"], ["カトウ ノゾミ", "40代", 1, "C0293"], ["エンドウ アカネ", "50代", 1, "C0294"], ["タケウチ レイ", "40代", 1, "C0295"], ["オオノ ミサキ", "30代", 1, "C0296"], ["サイトウ アヤ", "40代", 1, "C0297"], ["クボタ チカ", "40代", 1, "C0298"], ["ノムラ サヤカ", "30代", 1, "C0299"], ["マエダ ナツミ", "40代", 1, "C0300"], ["クボタ リエ", "40代", 1, "C0301"], ["ミヤケ レイ", "50代", 1, "C0302"], ["ナカムラ マイ", "30代", 1, "C0303"], ["ホンダ サヤカ", "50代", 1, "C0304"], ["セキ ハルカ", "40代", 1, "C0305"], ["ムラカミ トモコ", "30代", 1, "C0306"], ["トヨタ アヤ", "50代", 1, "C0307"], ["チバ レイ", "50代", 1, "C0308"], ["ヒラノ アカネ", "40代", 1, "C0309"], ["ウエダ アカネ", "40代", 1, "C0310"], ["マエダ トモコ", "30代", 1, "C0311"], ["ナガイ アヤ", "30代", 1, "C0312"], ["ミヤケ カナ", "30代", 2, "C0313"], ["オカダ メグミ", "50代", 2, "C0314"], ["ヒラノ ナツミ", "30代", 2, "C0315"], ["ホンダ エミ", "40代", 2, "C0316"], ["サイトウ ユイ", "50代", 2, "C0317"], ["ハヤシ ナツミ", "40代", 2, "C0318"], ["ヒラノ リエ", "30代", 2, "C0319"], ["ヨシダ ハルカ", "50代", 2, "C0320"], ["アオキ トモコ", "50代", 2, "C0321"], ["ウエダ ナナ", "40代", 2, "C0322"], ["ミヤケ アヤ", "40代", 2, "C0323"], ["フジイ ユイ", "50代", 2, "C0324"], ["サイトウ トモコ", "40代", 2, "C0325"], ["ニシダ ナツミ", "30代", 2, "C0326"], ["カワイ サキ", "50代", 2, "C0327"], ["サイトウ ユミ", "40代", 2, "C0328"], ["タナカ サヤカ", "40代", 2, "C0329"], ["クボタ マイ", "50代", 2, "C0330"], ["ヤマダ マイ", "30代", 2, "C0331"], ["イトウ トモコ", "40代", 2, "C0332"], ["キタ チカ", "40代", 2, "C0333"], ["スギモト リエ", "50代", 2, "C0334"], ["タナカ マイ", "40代", 2, "C0335"], ["スギモト ユミ", "30代", 2, "C0336"], ["カワイ マイ", "40代", 2, "C0337"], ["カトウ アヤ", "40代", 2, "C0338"], ["オオノ チカ", "50代", 2, "C0339"], ["ホンダ ユミ", "40代", 2, "C0340"], ["ミヤケ ナツミ", "50代", 2, "C0341"], ["ハラ ナナ", "40代", 2, "C0342"], ["イトウ サキ", "30代", 2, "C0343"], ["ホンダ サキ", "50代", 2, "C0344"], ["キタ マイ", "40代", 2, "C0345"], ["イトウ レイ", "50代", 2, "C0346"], ["ムラカミ ハルカ", "50代", 2, "C0347"], ["ムラカミ サヤカ", "20代", 2, "C0348"], ["スギモト カナ", "50代", 2, "C0349"], ["ワタナベ エミ", "50代", 2, "C0350"], ["ニシダ サヤカ", "40代", 2, "C0351"], ["アオキ ミサキ", "40代", 2, "C0352"], ["ニシダ ハルカ", "30代", 2, "C0353"], ["タケウチ ハルカ", "20代", 2, "C0354"], ["ハヤシ メグミ", "40代", 2, "C0355"], ["アオキ リエ", "30代", 2, "C0356"], ["ノムラ ノゾミ", "40代", 2, "C0357"], ["エンドウ ユミ", "40代", 2, "C0358"], ["モリタ ユイ", "40代", 2, "C0359"], ["ハラ マイ", "60代", 2, "C0360"], ["キムラ アヤ", "50代", 2, "C0361"], ["トヨタ サキ", "30代", 2, "C0362"], ["サイトウ ミサキ", "20代", 2, "C0363"], ["ホンダ ミホ", "30代", 2, "C0364"], ["カワイ レイ", "30代", 2, "C0365"], ["カトウ ユイ", "50代", 2, "C0366"], ["イトウ エミ", "40代", 2, "C0367"], ["セキ ミサキ", "30代", 2, "C0368"], ["フジイ ユミ", "40代", 2, "C0369"], ["オカダ ミホ", "40代", 2, "C0370"], ["キタ ミサキ", "50代", 2, "C0371"], ["スギモト エミ", "50代", 2, "C0372"], ["シミズ ユミ", "30代", 2, "C0373"], ["ツジ リエ", "40代", 2, "C0374"], ["オカダ リエ", "30代", 2, "C0375"], ["ワタナベ ミホ", "40代", 2, "C0376"], ["イトウ ハルカ", "40代", 2, "C0377"], ["クボタ ミサキ", "30代", 2, "C0378"], ["ノムラ リエ", "40代", 2, "C0379"], ["セキ マイ", "50代", 2, "C0380"], ["ヨシダ トモコ", "30代", 2, "C0381"], ["ツジ ナナ", "40代", 2, "C0382"], ["チバ トモコ", "50代", 2, "C0383"], ["ナカムラ メグミ", "40代", 2, "C0384"], ["マエダ サヤカ", "40代", 2, "C0385"], ["コバヤシ サキ", "40代", 2, "C0386"], ["ハヤシ アヤ", "50代", 2, "C0387"], ["セキ サキ", "40代", 2, "C0388"], ["コバヤシ マイ", "30代", 2, "C0389"]], "rows": [[1, 2, 224, 5200, 0, 3, 0], [1, 3, 122, 11300, 1, 0, 0], [1, 7, 225, 3900, 1, 2, 0], [1, 10, 226, 6600, 3, 3, 0], [1, 17, 126, 2300, 2, 1, 0], [1, 18, 128, 0, 3, -1, 0], [1, 18, 227, 7800, 3, 0, 0], [1, 21, 130, 0, 1, -1, 1], [1, 22, 229, 7800, 1, 0, 0], [1, 22, 230, 5500, 1, 1, 0], [1, 22, 231, 5500, 0, 0, 0], [1, 23, 228, 7800, 3, 0, 0], [1, 24, 132, 0, 1, -1, 0], [1, 24, 232, 3900, 1, 2, 0], [1, 27, 233, 3100, 0, 0, 0], [1, 30, 234, 59300, 1, 2, 0], [1, 30, 235, 2300, 0, 2, 0], [1, 31, 236, 5500, 0, 0, 0], [1, 35, 124, 0, 1, 0, 1], [1, 36, 237, 2300, 0, 2, 0], [1, 39, 124, 11700, 1, 0, 0], [1, 43, 238, 2300, 0, 2, 0], [1, 43, 133, 0, 4, 0, 0], [1, 45, 126, 2300, 2, -1, 0], [1, 45, 145, 14000, 1, 0, 0], [1, 46, 239, 2300, 0, 2, 0], [1, 47, 240, 9400, 4, 0, 0], [1, 49, 241, 7800, 3, 0, 0], [1, 51, 242, 7800, 1, 0, 0], [1, 51, 243, 5500, 0, 0, 0], [1, 53, 127, 0, 1, -1, 0], [1, 53, 130, 0, 1, 1, 1], [1, 54, 148, 11700, 1, 1, 0], [1, 56, 139, 3900, 2, 1, 0], [1, 59, 244, 0, 1, 0, 1], [1, 59, 245, 5500, 0, 0, 0], [1, 62, 246, 4700, 0, 0, 0], [1, 63, 124, 0, 1, 0, 0], [1, 66, 241, 2300, 3, 0, 0], [1, 67, 154, 33800, 1, 0, 0], [1, 74, 133, 0, 4, -1, 0], [1, 75, 245, 14000, 1, 1, 0], [1, 80, 247, 5500, 0, 0, 0], [1, 83, 130, 33800, 1, 1, 0], [1, 83, 126, 2300, 2, 1, 0], [1, 84, 248, 7800, 1, 0, 0], [1, 87, 241, 2300, 3, 0, 0], [1, 88, 249, 2300, 0, 2, 0], [1, 88, 234, 0, 1, 1, 0], [1, 91, 124, 0, 1, 0, 1], [1, 92, 252, 0, 0, 1, 1], [1, 93, 245, 14000, 1, 1, 0], [1, 94, 244, 0, 1, 0, 0], [1, 94, 251, 9100, 4, 0, 0], [1, 95, 154, 0, 1, 0, 1], [1, 95, 250, 5500, 0, 0, 0], [1, 100, 249, 0, 0, 0, 1], [1, 100, 253, 2300, 0, 2, 0], [1, 101, 133, 0, 4, 0, 1], [1, 102, 254, 2300, 0, 2, 0], [1, 105, 234, 0, 1, 1, 1], [1, 107, 241, 2300, 3, 0, 0], [1, 109, 252, 35900, 0, -1, 0], [1, 109, 255, 0, 1, -1, 1], [1, 111, 259, 2300, 0, 2, 0], [1, 112, 145, 7800, 1, 0, 0], [1, 112, 234, 0, 1, -1, 1], [1, 112, 260, 2300, 0, 2, 0], [1, 113, 168, 0, 0, -1, 0], [1, 114, 256, 2300, 0, 2, 0], [1, 115, 257, 5700, 1, 3, 0], [1, 115, 258, 2300, 0, 2, 0], [1, 117, 154, 0, 1, 0, 1], [1, 117, 148, 11700, 1, -1, 0], [1, 117, 128, 30300, 3, 1, 0], [1, 121, 244, 0, 1, 0, 1], [1, 122, 130, 0, 1, 1, 0], [1, 125, 255, 0, 1, 1, 1], [1, 126, 261, 7800, 1, 0, 0], [1, 127, 133, 0, 4, -1, 1], [1, 128, 257, 0, 0, 1, 1], [1, 129, 260, 0, 0, 1, 1], [1, 129, 251, 12500, 1, 0, 0], [1, 129, 172, 0, 0, -1, 1], [1, 130, 249, 0, 0, -1, 1], [1, 130, 263, 0, 0, 0, 1], [1, 131, 262, 0, 0, -1, 1], [1, 132, 241, 2300, 3, 0, 0], [1, 133, 253, 0, 0, 0, 1], [1, 133, 172, 0, 0, -1, 0], [1, 134, 264, 2300, 0, 2, 0], [1, 135, 267, 7800, 1, 0, 0], [1, 136, 252, 0, 0, -1, 1], [1, 136, 265, 2300, 0, 2, 0], [1, 136, 266, 2300, 0, 2, 0], [1, 136, 251, 12500, 1, 0, 0], [1, 140, 139, 3900, 2, -1, 0], [1, 142, 126, 2300, 2, 1, 0], [1, 142, 265, 0, 0, -1, 1], [1, 143, 260, 0, 0, 1, 1], [1, 143, 266, 0, 0, 0, 1], [1, 148, 268, 2300, 0, 2, 0], [1, 148, 130, 0, 1, 1, 1], [1, 149, 257, 0, 0, 1, 0], [1, 149, 269, 2300, 1, 2, 0], [1, 149, 262, 0, 0, 1, 1], [1, 152, 270, 3900, 0, -1, 0], [1, 153, 268, 0, 0, 1, 1], [1, 154, 126, 2300, 2, -1, 0], [1, 154, 245, 14000, 1, 1, 0], [1, 156, 271, 10900, 1, 0, 0], [1, 156, 270, 23400, 0, -1, 0], [1, 156, 263, 0, 0, 0, 1], [1, 160, 272, 0, 0, 0, 1], [1, 160, 266, 0, 0, 0, 1], [1, 161, 253, 0, 0, 0, 1], [1, 162, 241, 2300, 0, -1, 0], [1, 162, 255, 0, 0, 1, 0], [1, 163, 273, 2300, 0, -1, 0], [1, 164, 243, 0, 0, -1, 1], [1, 164, 274, 2300, 0, 2, 0], [1, 165, 154, 0, 0, 0, 0], [1, 165, 133, 62300, 4, 0, 0], [1, 168, 128, 0, 3, 1, 1], [1, 169, 251, 14000, 1, 0, 0], [1, 169, 172, 35900, 0, -1, 0], [1, 170, 257, 0, 0, 1, 1], [1, 170, 126, 2300, 2, 1, 0], [1, 171, 252, 2300, 0, 0, 0], [1, 172, 270, 0, 0, -1, 1], [1, 176, 275, 5500, 0, 0, 0], [1, 178, 265, 0, 0, 0, 1], [1, 180, 262, 35100, 0, 1, 0], [1, 180, 264, 0, 0, 0, 1], [1, 182, 148, 11700, 1, 1, 0], [1, 183, 276, 7800, 1, 0, 0], [1, 184, 154, 0, 1, 0, 1], [1, 185, 132, 0, 1, -1, 0], [1, 185, 257, 0, 0, 1, 1], [1, 186, 244, 0, 2, 0, 1], [1, 188, 266, 0, 0, 0, 1], [1, 189, 278, 5500, 0, 0, 0], [1, 190, 241, 0, 0, 0, 1], [1, 190, 270, 0, 0, 0, 1], [1, 190, 189, 5800, 0, 1, 0], [1, 190, 275, 0, 0, 1, 1], [1, 191, 277, 2300, 0, 2, 0], [1, 191, 139, 3900, 2, 1, 0], [1, 191, 279, 2300, 0, 2, 0], [1, 191, 245, 14000, 1, 1, 0], [1, 192, 260, 35900, 0, 1, 0], [1, 194, 280, 5400, 0, 0, 0], [1, 194, 128, 0, 3, 1, 1], [1, 194, 126, 2300, 2, 1, 0], [1, 198, 277, 0, 0, 0, 1], [1, 199, 192, 0, 0, 0, 1], [1, 199, 127, 0, 0, 1, 0], [1, 199, 172, 0, 0, 0, 1], [1, 199, 252, 0, 0, 1, 1], [1, 199, 281, 7800, 0, 3, 0], [1, 200, 244, 0, 0, 0, 1], [1, 201, 264, 0, 0, 0, 0], [1, 206, 282, 7800, 1, 0, 0], [1, 206, 283, 9400, 4, 0, 0], [1, 207, 285, 0, 0, 0, 1], [1, 208, 284, 5300, 1, 0, 0], [1, 209, 286, 5500, 0, 0, 0], [1, 210, 126, 2300, 2, 1, 0], [1, 212, 277, 0, 0, 0, 1], [1, 214, 275, 0, 0, 1, 1], [1, 214, 265, 0, 0, 0, 1], [1, 215, 287, 2300, 0, 2, 0], [1, 217, 288, 2300, 0, 2, 0], [1, 218, 128, 0, 3, 1, 1], [1, 219, 241, 0, 0, 0, 1], [1, 219, 260, 0, 0, 1, 1], [1, 220, 276, 13300, 1, 0, 0], [1, 220, 287, 31200, 0, 1, 0], [1, 220, 289, 5500, 0, 0, 0], [1, 221, 285, 0, 0, 0, 1], [1, 224, 281, 0, 0, 0, 1], [1, 224, 288, 0, 0, 0, 1], [1, 224, 270, 0, 0, 0, 1], [1, 225, 292, 5500, 0, 0, 0], [1, 226, 266, 0, 0, 0, 1], [1, 226, 262, 0, 0, 0, 1], [1, 226, 139, 3900, 2, 0, 0], [1, 227, 245, 14000, 1, 0, 0], [1, 228, 252, 0, 0, 1, 1], [1, 228, 172, 0, 0, 0, 1], [1, 229, 290, 33500, 1, 0, 0], [1, 229, 291, 5500, 2, 1, 0], [1, 230, 244, 0, 0, 0, 1], [1, 231, 288, 0, 0, 0, 1], [1, 234, 154, 0, 1, 0, 1], [1, 234, 275, 0, 0, 1, 1], [1, 235, 127, 0, 1, 1, 1], [1, 237, 293, 2300, 0, 2, 0], [1, 240, 294, 2300, 0, 2, 0], [1, 242, 251, 14000, 1, 0, 0], [1, 243, 130, 0, 1, 1, 1], [1, 246, 295, 7600, 1, 0, 0], [1, 247, 192, 0, 0, 0, 1], [1, 248, 290, 0, 1, 0, 1], [1, 248, 296, 2300, 0, 2, 0], [1, 250, 260, 0, 1, 1, 1], [1, 250, 297, 2300, 0, 2, 0], [1, 250, 285, 0, 0, 0, 1], [1, 251, 293, 0, 0, 1, 1], [1, 253, 154, 0, 1, 1, 1], [1, 253, 298, 7800, 1, 0, 0], [1, 253, 127, 0, 1, -1, 1], [1, 253, 245, 14000, 1, 1, 0], [1, 253, 297, 0, 0, 0, 1], [1, 254, 172, 0, 0, 0, 1], [1, 256, 296, 0, 0, 0, 1], [1, 256, 288, 0, 0, 0, 1], [1, 258, 133, 0, 4, -1, 1], [1, 259, 300, 5500, 0, 0, 0], [1, 260, 299, 2300, 0, 2, 0], [1, 260, 253, 62400, 0, 0, 0], [1, 260, 275, 62400, 0, 1, 0], [1, 262, 277, 0, 0, 0, 1], [1, 264, 259, 0, 0, 0, 1], [1, 265, 244, 0, 0, 0, 1], [1, 265, 296, 0, 0, 0, 1], [1, 266, 128, 0, 3, 1, 1], [1, 267, 294, 0, 0, 1, 1], [1, 270, 293, 0, 0, 1, 1], [1, 272, 139, 3900, 2, 1, 0], [1, 273, 154, 0, 1, 0, 1], [1, 275, 301, 2300, 0, 2, 0], [1, 276, 251, 14000, 1, 0, 0], [1, 276, 302, 7800, 1, 0, 0], [1, 276, 285, 0, 0, 0, 1], [1, 277, 262, 0, 0, 1, 1], [1, 280, 275, 0, 0, 1, 1], [1, 280, 172, 0, 0, 0, 1], [1, 281, 303, 6200, 3, 3, 0], [1, 282, 304, 3900, 0, 1, 0], [1, 283, 132, 0, 1, 1, 0], [1, 283, 260, 0, 0, -1, 1], [1, 283, 307, 2300, 0, 2, 0], [1, 284, 306, 5500, 0, 0, 0], [1, 284, 192, 0, 0, 0, 1], [1, 285, 219, 2300, 0, -1, 0], [1, 286, 305, 6200, 1, 3, 0], [1, 286, 308, 7800, 1, 0, 0], [1, 290, 245, 14000, 1, -1, 0], [1, 293, 308, 0, 1, 0, 1], [1, 294, 133, 0, 4, 0, 1], [1, 294, 128, 31100, 3, 1, 0], [1, 295, 311, 9400, 4, 0, 0], [1, 297, 309, 2300, 0, 2, 0], [1, 297, 296, 0, 0, 0, 1], [1, 297, 154, 0, 1, 0, 1], [1, 298, 310, 0, 0, 1, 1], [1, 298, 286, 13300, 1, 0, 0], [1, 300, 308, 0, 1, 0, 1], [1, 301, 139, 3900, 0, -1, 0], [1, 302, 306, 0, 0, -1, 1], [1, 303, 311, 31200, 1, 0, 0], [1, 367, 122, 12300, 1, 0, 0], [0, 368, 0, 6700, 0, 3, 0], [0, 369, 1, 14500, 1, 0, 0], [1, 370, 121, 5700, 0, 3, 0], [1, 372, 123, 4200, 1, 2, 0], [1, 372, 124, 0, 1, -1, 0], [0, 373, 2, 5000, 1, 2, 0], [1, 373, 125, 7200, 3, 3, 0], [0, 374, 3, 0, 1, -1, 0], [0, 375, 4, 8500, 3, 3, 0], [1, 379, 126, 2600, 2, 1, 0], [0, 380, 5, 3000, 2, 1, 0], [0, 381, 6, 0, 1, -1, 0], [0, 381, 7, 7000, 2, 1, 0], [1, 381, 127, 0, 1, -1, 0], [1, 381, 128, 0, 3, -1, 0], [0, 383, 8, 0, 3, -1, 0], [1, 384, 129, 8500, 3, 0, 0], [0, 385, 9, 10000, 3, 0, 0], [1, 386, 132, 0, 1, -1, 0], [0, 387, 10, 0, 1, -1, 1], [0, 387, 11, 10000, 3, 0, 0], [0, 387, 12, 0, 1, -1, 0], [1, 387, 130, 0, 1, -1, 1], [1, 387, 131, 8500, 3, 0, 0], [0, 388, 13, 78900, 4, 0, 0], [0, 388, 14, 10000, 1, 0, 0], [0, 389, 15, 7000, 1, 1, 0], [0, 389, 16, 7000, 0, 0, 0], [0, 389, 17, 14500, 1, 1, 0], [1, 389, 136, 4200, 1, 2, 0], [0, 390, 18, 5000, 1, 2, 0], [1, 390, 133, 67100, 4, 0, 0], [1, 390, 134, 8500, 1, 0, 0], [1, 390, 135, 6000, 0, 0, 0], [1, 392, 137, 3400, 0, 0, 0], [1, 392, 139, 5500, 1, 1, 0], [1, 393, 140, 2600, 0, 2, 0], [0, 394, 19, 4000, 0, 0, 0], [0, 394, 20, 76000, 1, 2, 0], [0, 394, 21, 6500, 1, 1, 0], [1, 394, 141, 6000, 0, 0, 0], [0, 395, 22, 3000, 0, 2, 0], [0, 396, 23, 7000, 0, 0, 0], [1, 396, 138, 64600, 1, 2, 0], [1, 401, 124, 0, 1, 0, 1], [0, 402, 3, 15000, 1, 0, 0], [0, 402, 3, 0, 1, 0, 1], [0, 402, 24, 3000, 0, 2, 0], [1, 403, 142, 2600, 0, 2, 0], [1, 404, 124, 12800, 1, 0, 0], [0, 408, 25, 3000, 0, 2, 0], [0, 408, 5, 3000, 2, -1, 0], [1, 408, 126, 2600, 2, -1, 0], [1, 408, 145, 15300, 1, 0, 0], [1, 409, 144, 2600, 0, 2, 0], [0, 410, 26, 3000, 0, 2, 0], [0, 410, 13, 0, 4, 0, 0], [0, 410, 27, 18000, 1, 0, 0], [0, 410, 28, 12000, 4, 0, 0], [1, 410, 143, 2600, 0, 2, 0], [1, 411, 133, 0, 4, 0, 0], [1, 413, 146, 8500, 3, 0, 0], [1, 414, 147, 8500, 1, 0, 0], [0, 415, 29, 10000, 3, 0, 0], [0, 415, 30, 10000, 1, 0, 0], [0, 416, 6, 0, 1, -1, 0], [0, 416, 31, 10000, 1, 0, 0], [0, 417, 20, 0, 1, 0, 1], [0, 417, 17, 15000, 1, 1, 0], [1, 417, 127, 0, 1, -1, 0], [0, 418, 32, 7000, 0, 0, 0], [1, 418, 149, 6000, 0, 0, 0], [1, 418, 130, 0, 1, 1, 1], [1, 419, 148, 12800, 1, 1, 0], [0, 420, 10, 0, 1, 1, 1], [1, 420, 139, 4200, 2, 1, 0], [1, 421, 147, 0, 1, 0, 1], [1, 421, 151, 2600, 0, 2, 0], [0, 422, 29, 3000, 3, 0, 0], [0, 422, 21, 5000, 2, 1, 0], [0, 422, 5, 3000, 2, 1, 0], [0, 422, 21, 0, 1, 1, 0], [1, 422, 150, 2600, 0, 2, 0], [0, 423, 31, 0, 1, 0, 1], [0, 423, 33, 3000, 0, 2, 0], [0, 423, 34, 3000, 0, 2, 0], [1, 423, 146, 2600, 3, 0, 0], [0, 424, 35, 7000, 0, 0, 0], [1, 424, 126, 2600, 2, 1, 0], [1, 424, 139, 0, 1, 1, 0], [1, 425, 152, 6000, 0, 0, 0], [1, 428, 124, 0, 1, 0, 0], [0, 429, 29, 3000, 3, 0, 0], [0, 429, 36, 6000, 0, 0, 0], [1, 429, 154, 36800, 1, 0, 0], [1, 429, 155, 8100, 3, 3, 0], [0, 430, 3, 0, 1, 0, 0], [0, 431, 37, 43300, 1, 0, 0], [0, 431, 38, 9500, 3, 3, 0], [0, 431, 35, 17000, 1, 0, 0], [1, 431, 153, 5100, 0, 0, 0], [1, 431, 152, 14400, 1, 0, 0], [0, 433, 32, 0, 0, 0, 0], [0, 434, 33, 0, 0, 0, 0], [1, 434, 149, 0, 0, 0, 0], [1, 434, 150, 0, 0, 0, 0], [1, 434, 147, 0, 1, 0, 0], [1, 435, 126, 2600, 2, 1, 0], [0, 436, 31, 0, 1, 0, 0], [0, 436, 5, 3000, 2, 1, 0], [1, 437, 152, 15300, 1, 1, 0], [1, 437, 138, 0, 1, 1, 0], [0, 438, 35, 18000, 1, 1, 0], [0, 438, 20, 0, 1, 1, 0], [0, 438, 13, 0, 4, -1, 0], [1, 438, 133, 0, 4, -1, 0], [0, 439, 8, 0, 3, 0, 0], [1, 441, 128, 0, 3, 0, 0], [0, 442, 39, 0, 1, -1, 0], [1, 442, 156, 0, 1, -1, 0], [0, 447, 40, 7000, 0, 0, 0], [0, 447, 33, 0, 0, 1, 0], [1, 447, 157, 6000, 0, 0, 0], [0, 448, 10, 43300, 1, 1, 0], [0, 449, 5, 3000, 2, 1, 0], [0, 450, 29, 3000, 3, 0, 0], [0, 450, 41, 10000, 1, 0, 0], [0, 450, 42, 3000, 0, 2, 0], [1, 450, 130, 36800, 1, 1, 0], [1, 451, 126, 2600, 2, 1, 0], [1, 451, 146, 2600, 3, 0, 0], [1, 451, 158, 2600, 0, 2, 0], [1, 451, 159, 8300, 1, 0, 0], [1, 451, 160, 8200, 1, 0, 0], [0, 452, 43, 9800, 1, 0, 0], [0, 452, 17, 15000, 1, 1, 0], [0, 452, 44, 9700, 1, 0, 0], [1, 452, 161, 2600, 0, 2, 0], [0, 453, 45, 3000, 0, 2, 0], [0, 454, 20, 0, 1, 1, 0], [1, 454, 138, 0, 1, 1, 0], [1, 456, 124, 0, 1, 0, 1], [2, 456, 314, 4900, 0, 0, 0], [1, 457, 150, 0, 0, 1, 1], [2, 457, 312, 0, 1, 0, 1], [0, 458, 3, 0, 1, 0, 1], [0, 458, 35, 18000, 1, 1, 0], [0, 458, 31, 0, 1, 0, 0], [0, 458, 12, 0, 1, -1, 0], [1, 458, 132, 0, 1, -1, 0], [0, 459, 37, 0, 1, 0, 1], [0, 459, 46, 7000, 0, 0, 0], [0, 459, 47, 11700, 4, 0, 0], [0, 459, 33, 0, 0, 1, 1], [1, 459, 154, 0, 1, 0, 1], [2, 459, 313, 0, 1, 0, 1], [1, 460, 147, 0, 1, 0, 0], [2, 462, 316, 2100, 0, 2, 0], [2, 463, 317, 2100, 0, 2, 0], [0, 464, 45, 0, 0, 0, 1], [1, 464, 161, 0, 0, 0, 1], [1, 464, 163, 6000, 0, 0, 0], [2, 464, 319, 0, 4, 0, 1], [0, 465, 48, 3000, 0, 2, 0], [0, 465, 49, 3000, 0, 2, 0], [0, 465, 50, 7000, 0, 0, 0], [1, 465, 133, 0, 4, 0, 1], [2, 465, 315, 0, 0, 0, 1], [0, 466, 51, 7000, 0, 0, 0], [0, 466, 52, 3000, 0, 2, 0], [0, 466, 13, 0, 4, 0, 1], [1, 466, 138, 0, 1, 1, 1], [1, 467, 162, 2600, 0, 2, 0], [1, 467, 164, 2600, 0, 2, 0], [0, 468, 20, 0, 1, 1, 1], [2, 468, 318, 4900, 0, 0, 0], [2, 469, 321, 2100, 0, 2, 0], [2, 469, 322, 0, 0, 0, 1], [1, 470, 149, 0, 0, 0, 1], [1, 470, 150, 39100, 0, -1, 0], [2, 470, 320, 0, 1, 1, 1], [0, 471, 53, 3000, 0, 2, 0], [0, 471, 32, 0, 0, 0, 1], [2, 471, 324, 11200, 1, 0, 0], [0, 472, 33, 46000, 0, -1, 0], [0, 472, 50, 0, 1, -1, 1], [1, 472, 163, 0, 1, -1, 1], [1, 472, 146, 2600, 3, 0, 0], [1, 472, 165, 8300, 1, 0, 0], [2, 472, 323, 32200, 0, -1, 0], [2, 472, 318, 0, 1, -1, 1], [0, 473, 29, 3000, 3, 0, 0], [0, 473, 51, 0, 0, 1, 1], [0, 473, 54, 9800, 1, 0, 0], [0, 473, 47, 16000, 1, 0, 0], [1, 473, 162, 0, 0, -1, 1], [2, 473, 316, 0, 0, -1, 1], [2, 473, 325, 7000, 1, 0, 0], [0, 474, 48, 0, 0, -1, 1], [1, 474, 166, 13600, 1, 0, 0], [0, 475, 27, 10000, 1, 0, 0], [2, 475, 327, 5100, 1, 3, 0], [1, 476, 168, 0, 0, -1, 0], [1, 476, 169, 2600, 0, 2, 0], [2, 476, 320, 0, 1, -1, 1], [0, 477, 20, 0, 1, -1, 1], [1, 477, 170, 2600, 0, 2, 0], [1, 477, 171, 8500, 1, 1, 0], [2, 477, 326, 2100, 0, 2, 0], [0, 478, 55, 3000, 0, 2, 0], [0, 478, 56, 0, 0, -1, 0], [0, 478, 57, 7300, 1, 3, 0], [0, 478, 58, 3000, 0, 2, 0], [0, 478, 59, 3000, 0, 2, 0], [2, 478, 329, 2100, 0, 2, 0], [2, 478, 330, 7000, 1, 1, 0], [2, 478, 313, 0, 1, 0, 1], [0, 479, 60, 3000, 0, 2, 0], [0, 479, 61, 10000, 1, 1, 0], [1, 479, 138, 0, 1, -1, 1], [0, 480, 37, 0, 1, 0, 1], [0, 480, 17, 15000, 1, -1, 0], [1, 480, 167, 2600, 0, 2, 0], [1, 480, 148, 12800, 1, -1, 0], [2, 480, 328, 2100, 0, 2, 0], [0, 481, 8, 38900, 3, 1, 0], [1, 481, 128, 33100, 3, 1, 0], [2, 482, 331, 0, 1, 1, 0], [1, 484, 130, 0, 1, 1, 0], [0, 485, 10, 0, 1, 1, 0], [2, 485, 332, 0, 1, 0, 1], [0, 486, 31, 0, 1, 0, 1], [0, 487, 62, 3000, 0, 2, 0], [1, 487, 147, 0, 1, 0, 1], [2, 487, 335, 12600, 1, 1, 0], [0, 488, 63, 10000, 1, 0, 0], [1, 488, 172, 2600, 0, 2, 0], [1, 488, 173, 8500, 1, 0, 0], [1, 488, 152, 15300, 1, 1, 0], [2, 488, 334, 7000, 1, 0, 0], [0, 489, 35, 18000, 1, 1, 0], [2, 490, 333, 2100, 0, 2, 0], [0, 491, 57, 0, 0, 1, 1], [1, 491, 166, 13600, 1, 0, 0], [0, 492, 32, 0, 0, 0, 1], [0, 492, 64, 10000, 1, 0, 0], [0, 492, 50, 0, 1, 1, 1], [1, 492, 174, 8500, 1, 0, 0], [1, 492, 133, 0, 4, -1, 1], [0, 493, 60, 0, 0, 1, 1], [0, 493, 47, 16000, 1, 0, 0], [0, 493, 62, 0, 0, -1, 1], [2, 493, 327, 0, 0, 1, 1], [0, 494, 51, 0, 0, -1, 1], [0, 494, 13, 0, 4, -1, 1], [1, 494, 170, 0, 0, 1, 1], [1, 494, 172, 0, 0, -1, 1], [2, 494, 333, 0, 0, -1, 1], [0, 495, 45, 0, 0, -1, 1], [2, 495, 336, 7000, 1, 0, 0], [2, 495, 324, 11200, 1, 0, 0], [0, 496, 53, 0, 0, 0, 1], [0, 496, 48, 0, 0, 0, 1], [1, 496, 175, 0, 0, -1, 1], [2, 496, 315, 0, 0, -1, 1], [1, 497, 161, 0, 0, -1, 1], [1, 497, 162, 0, 0, 0, 1], [2, 497, 316, 0, 0, 0, 1], [2, 498, 321, 0, 0, 0, 1], [2, 498, 337, 2100, 0, 2, 0], [2, 498, 328, 0, 0, 0, 1], [0, 499, 65, 3000, 0, 2, 0], [0, 499, 29, 3000, 3, 0, 0], [0, 499, 59, 0, 0, 0, 1], [1, 499, 176, 2600, 0, 2, 0], [1, 499, 178, 8500, 1, 0, 0], [2, 499, 339, 2100, 0, 2, 0], [0, 500, 33, 0, 0, -1, 1], [0, 500, 66, 3000, 0, 2, 0], [0, 500, 62, 0, 0, -1, 0], [1, 500, 169, 0, 0, 0, 1], [2, 500, 324, 11200, 1, 0, 0], [0, 501, 67, 3000, 0, 2, 0], [0, 501, 68, 10000, 1, 0, 0], [0, 501, 69, 10000, 1, 0, 0], [0, 501, 47, 16000, 1, 0, 0], [1, 501, 146, 2600, 3, 0, 0], [1, 501, 150, 0, 0, -1, 1], [1, 501, 177, 2600, 0, 2, 0], [2, 501, 333, 0, 0, -1, 0], [1, 502, 179, 8500, 1, 0, 0], [2, 502, 338, 2100, 3, 0, 0], [2, 504, 329, 0, 0, 1, 1], [0, 506, 5, 3000, 2, 1, 0], [1, 506, 170, 0, 0, 1, 1], [0, 507, 60, 0, 0, 1, 1], [0, 507, 66, 0, 0, -1, 1], [0, 507, 21, 5000, 2, -1, 0], [1, 507, 126, 2600, 2, 1, 0], [1, 507, 139, 4200, 2, -1, 0], [0, 508, 37, 42300, 1, 0, 0], [1, 508, 176, 0, 0, -1, 1], [1, 508, 177, 0, 0, 0, 1], [2, 508, 313, 29600, 1, 0, 0], [2, 508, 337, 0, 0, 0, 1], [0, 509, 31, 88300, 0, 0, 0], [2, 509, 340, 2100, 2, 1, 0], [0, 510, 65, 0, 0, 0, 1], [0, 510, 67, 0, 0, 0, 1], [1, 510, 147, 75100, 0, 0, 0], [2, 510, 332, 61800, 0, 0, 0], [2, 510, 341, 2100, 0, 2, 0], [2, 510, 342, 2100, 1, 2, 0], [0, 512, 70, 3000, 0, 2, 0], [0, 512, 57, 0, 0, 1, 0], [0, 512, 48, 0, 0, 1, 1], [1, 512, 180, 2600, 0, 2, 0], [0, 513, 71, 3000, 1, 2, 0], [0, 513, 10, 0, 1, 1, 1], [1, 513, 130, 0, 1, 1, 1], [1, 514, 162, 0, 0, 1, 1], [2, 514, 341, 0, 0, 1, 1], [0, 515, 51, 0, 0, 1, 1], [0, 515, 72, 5000, 0, -1, 0], [0, 515, 62, 0, 0, 0, 1], [1, 515, 175, 0, 0, 1, 1], [1, 515, 172, 0, 0, 0, 1], [1, 515, 180, 0, 0, 1, 1], [2, 515, 331, 0, 1, 1, 1], [0, 516, 70, 0, 0, 1, 1], [2, 516, 333, 0, 0, 0, 1], [2, 516, 343, 4900, 0, 0, 0], [2, 517, 340, 2100, 2, -1, 0], [0, 519, 73, 7000, 0, 0, 0], [1, 519, 181, 6000, 0, 0, 0], [1, 519, 176, 0, 0, 0, 1], [0, 520, 5, 3000, 2, -1, 0], [1, 520, 126, 2600, 2, -1, 0], [0, 521, 35, 18000, 1, 1, 0], [0, 521, 74, 14000, 1, 0, 0], [0, 521, 66, 0, 0, 0, 1], [0, 522, 72, 30000, 0, -1, 0], [0, 522, 17, 15000, 1, 1, 0], [1, 522, 152, 15300, 1, 1, 0], [1, 522, 182, 11900, 1, 0, 0], [1, 522, 183, 0, 0, 0, 1], [2, 522, 344, 9800, 1, 0, 0], [0, 523, 65, 0, 0, 0, 1], [0, 523, 53, 0, 0, 0, 1], [1, 523, 148, 12800, 1, 1, 0], [2, 523, 345, 10500, 1, 1, 0], [2, 523, 346, 0, 0, 0, 1], [2, 524, 337, 0, 0, 0, 1], [2, 524, 321, 0, 0, 0, 1], [1, 525, 181, 0, 0, 0, 1], [0, 526, 73, 0, 0, 0, 1], [0, 526, 67, 0, 0, 0, 1], [1, 526, 184, 2600, 0, -1, 0], [1, 526, 163, 0, 0, 1, 0], [2, 526, 347, 2100, 0, -1, 0], [2, 526, 318, 0, 0, 1, 0], [0, 527, 29, 3000, 0, -1, 0], [0, 527, 32, 0, 0, -1, 1], [0, 527, 75, 3000, 0, -1, 0], [0, 527, 48, 0, 0, 0, 1], [1, 527, 146, 2600, 0, -1, 0], [1, 527, 149, 0, 0, -1, 1], [0, 528, 37, 0, 0, 0, 0], [0, 528, 50, 0, 0, 1, 0], [1, 528, 162, 0, 0, 0, 1], [2, 528, 322, 0, 0, -1, 1], [2, 528, 348, 2100, 0, 2, 0], [0, 529, 13, 79900, 4, 0, 0], [0, 529, 76, 3000, 0, 2, 0], [2, 529, 338, 2100, 0, -1, 0], [1, 530, 133, 67900, 4, 0, 0], [1, 530, 185, 2600, 0, 2, 0], [2, 530, 313, 0, 0, 0, 0], [0, 531, 8, 0, 3, 1, 1], [2, 531, 319, 55900, 4, 0, 0], [1, 532, 126, 2600, 2, 1, 0], [2, 532, 327, 0, 0, 1, 1], [2, 532, 324, 12600, 1, 0, 0], [0, 533, 73, 0, 0, -1, 1], [1, 533, 128, 0, 3, 1, 1], [1, 533, 166, 15300, 1, 0, 0], [0, 534, 57, 0, 0, 1, 1], [0, 534, 5, 3000, 2, 1, 0], [0, 535, 72, 0, 0, -1, 1], [0, 535, 47, 18000, 1, 0, 0], [0, 535, 62, 46000, 0, -1, 0], [1, 535, 186, 0, 0, -1, 1], [2, 535, 323, 2100, 0, 0, 0], [0, 536, 33, 3000, 0, 0, 0], [1, 536, 172, 39100, 0, -1, 0], [1, 538, 150, 2600, 0, 0, 0], [2, 538, 349, 0, 0, -1, 1], [2, 539, 339, 0, 0, 0, 1], [0, 542, 77, 7000, 0, 0, 0], [0, 542, 66, 0, 0, 0, 1], [1, 542, 187, 6000, 0, 0, 0], [1, 542, 175, 38200, 0, 1, 0], [2, 542, 351, 31500, 0, 1, 0], [0, 543, 51, 45000, 0, 1, 0], [2, 543, 350, 4900, 0, 0, 0], [1, 544, 176, 0, 0, 0, 1], [0, 547, 65, 0, 0, 0, 1], [1, 547, 132, 0, 1, -1, 0], [1, 547, 148, 12800, 1, 1, 0], [0, 548, 12, 0, 1, -1, 0], [2, 548, 327, 0, 0, 1, 1], [0, 549, 78, 10000, 1, 0, 0], [0, 549, 37, 0, 1, 0, 1], [0, 549, 31, 0, 2, 0, 1], [0, 549, 13, 0, 4, 0, 1], [0, 549, 17, 15000, 1, 1, 0], [1, 549, 183, 0, 0, 0, 1], [1, 549, 133, 0, 4, 0, 1], [1, 550, 154, 0, 1, 0, 1], [1, 550, 147, 0, 2, 0, 1], [2, 550, 345, 10500, 1, 1, 0], [0, 551, 57, 0, 0, 1, 1], [0, 552, 67, 0, 0, 0, 1], [1, 553, 177, 0, 0, 0, 1], [1, 553, 188, 6000, 0, 0, 0], [2, 553, 346, 0, 0, 0, 1], [0, 554, 73, 0, 0, 1, 1], [1, 554, 189, 6400, 0, 1, 0], [1, 554, 190, 2600, 0, 2, 0], [2, 554, 343, 0, 0, 1, 1], [2, 554, 352, 4900, 0, 0, 0], [2, 554, 350, 0, 0, 1, 1], [0, 555, 79, 3000, 0, 2, 0], [0, 555, 29, 0, 0, 0, 1], [0, 555, 21, 5000, 2, 1, 0], [0, 555, 80, 7000, 0, 0, 0], [1, 555, 181, 0, 0, 1, 1], [1, 555, 191, 5900, 0, 0, 0], [2, 555, 324, 11200, 1, 0, 0], [0, 556, 72, 0, 0, 0, 1], [0, 556, 81, 7500, 0, 1, 0], [0, 556, 77, 0, 0, 1, 1], [0, 556, 47, 16000, 1, 0, 0], [0, 556, 82, 3000, 0, 2, 0], [1, 556, 139, 4200, 2, 1, 0], [1, 556, 187, 0, 0, 1, 1], [1, 556, 152, 15300, 1, 1, 0], [0, 557, 35, 18000, 1, 1, 0], [0, 557, 83, 6900, 0, 0, 0], [0, 557, 60, 46000, 0, 1, 0], [1, 557, 146, 0, 0, 0, 1], [1, 557, 166, 13600, 1, 0, 0], [2, 557, 354, 2100, 0, 2, 0], [0, 558, 8, 0, 3, 1, 1], [1, 558, 170, 39100, 0, 1, 0], [1, 558, 128, 0, 3, 1, 1], [1, 558, 126, 2600, 2, 1, 0], [2, 558, 349, 0, 0, 0, 1], [0, 559, 5, 3000, 2, 1, 0], [2, 559, 353, 5200, 0, 1, 0], [2, 559, 340, 2100, 2, 1, 0], [2, 560, 335, 12600, 1, 1, 0], [1, 561, 192, 0, 0, 0, 1], [2, 561, 333, 0, 0, 0, 1], [0, 562, 84, 0, 0, 0, 1], [1, 562, 190, 8500, 0, 3, 0], [2, 562, 355, 0, 0, 0, 1], [2, 562, 356, 0, 0, 0, 1], [0, 563, 6, 0, 0, 1, 0], [0, 563, 79, 0, 0, 0, 1], [0, 563, 31, 0, 0, 0, 1], [0, 563, 62, 0, 0, 0, 1], [0, 563, 85, 5700, 0, 3, 0], [0, 563, 33, 0, 0, 1, 1], [0, 563, 82, 10000, 0, 3, 0], [1, 563, 193, 0, 0, 0, 1], [1, 564, 172, 0, 0, 0, 1], [1, 564, 150, 0, 0, 1, 1], [2, 564, 357, 4000, 0, 3, 0], [2, 564, 359, 2100, 0, 2, 0], [2, 565, 354, 7000, 0, 3, 0], [0, 566, 86, 10000, 0, 3, 0], [0, 566, 87, 3000, 0, 2, 0], [1, 566, 194, 8500, 0, 3, 0], [2, 567, 358, 7000, 0, 3, 0], [0, 568, 65, 0, 0, 0, 0], [1, 568, 195, 8500, 1, 0, 0], [0, 569, 84, 0, 0, 0, 1], [0, 569, 88, 10000, 1, 0, 0], [1, 569, 196, 10200, 4, 0, 0], [2, 569, 337, 0, 0, 0, 0], [0, 570, 89, 12000, 4, 0, 0], [1, 570, 183, 0, 0, 0, 0], [1, 570, 197, 5800, 1, 0, 0], [0, 571, 90, 6800, 1, 0, 0], [1, 571, 198, 0, 0, 0, 1], [1, 571, 190, 8500, 0, 3, 0], [2, 571, 361, 8400, 4, 0, 0], [2, 572, 360, 7000, 1, 0, 0], [2, 572, 362, 4800, 1, 0, 0], [2, 572, 359, 0, 0, 0, 1], [0, 573, 87, 0, 0, 0, 1], [0, 573, 82, 10000, 0, 3, 0], [0, 573, 5, 3000, 2, 1, 0], [2, 574, 354, 7000, 0, 3, 0], [1, 575, 126, 2600, 2, 1, 0], [1, 575, 154, 12800, 1, 0, 0], [0, 576, 86, 0, 0, 0, 1], [0, 576, 91, 7000, 0, 0, 0], [0, 577, 79, 0, 0, 0, 1], [0, 577, 77, 0, 0, 1, 1], [0, 577, 37, 15000, 1, 0, 0], [0, 577, 66, 0, 0, 0, 1], [1, 577, 187, 0, 0, 1, 1], [1, 577, 176, 0, 0, 0, 1], [1, 578, 199, 2600, 0, 2, 0], [2, 578, 358, 0, 0, 0, 1], [2, 578, 363, 4900, 0, 0, 0], [2, 578, 350, 0, 0, 1, 1], [2, 578, 319, 0, 4, 0, 1], [0, 579, 92, 10000, 1, 0, 0], [0, 580, 13, 0, 4, 0, 1], [0, 580, 93, 3000, 0, 2, 0], [1, 581, 192, 0, 0, 0, 1], [2, 581, 366, 2100, 0, 2, 0], [0, 582, 8, 0, 3, 1, 1], [1, 582, 133, 0, 4, 0, 1], [1, 582, 128, 0, 3, 1, 1], [1, 582, 200, 2600, 0, 2, 0], [2, 582, 364, 7000, 1, 0, 0], [0, 583, 84, 0, 0, 0, 1], [0, 583, 29, 0, 0, 0, 1], [2, 583, 365, 2100, 0, 2, 0], [0, 584, 60, 0, 0, 1, 1], [0, 584, 94, 3000, 0, 2, 0], [1, 584, 170, 0, 0, 1, 1], [0, 585, 78, 17000, 1, 0, 0], [1, 585, 201, 14400, 1, 0, 0], [2, 585, 359, 0, 0, 0, 1], [0, 586, 87, 0, 0, 0, 1], [0, 586, 93, 40000, 0, 1, 0], [1, 586, 199, 34000, 0, 1, 0], [2, 586, 355, 0, 0, 0, 1], [0, 587, 95, 7000, 0, 0, 0], [1, 588, 202, 6000, 0, 0, 0], [2, 588, 349, 0, 0, 0, 1], [0, 589, 67, 0, 0, 0, 1], [0, 589, 86, 0, 0, 0, 1], [2, 589, 365, 28000, 0, 1, 0], [2, 589, 346, 0, 0, 0, 1], [2, 589, 369, 4900, 0, 0, 0], [1, 590, 177, 0, 0, 0, 1], [2, 590, 358, 0, 0, 0, 1], [2, 590, 366, 0, 0, 0, 1], [2, 590, 365, 0, 0, 1, 1], [0, 591, 35, 18000, 1, 0, 0], [0, 591, 33, 0, 0, 1, 1], [0, 591, 62, 0, 0, 0, 1], [0, 591, 94, 0, 0, 0, 1], [0, 591, 72, 0, 0, 0, 1], [1, 591, 186, 0, 0, 0, 1], [2, 591, 335, 12600, 1, 0, 0], [0, 592, 51, 0, 0, 0, 1], [0, 592, 92, 43000, 1, 0, 0], [0, 592, 21, 5000, 2, 0, 0], [0, 592, 96, 7000, 2, 1, 0], [0, 592, 97, 7000, 0, 0, 0], [1, 592, 152, 15300, 1, 0, 0], [1, 592, 139, 4200, 2, 0, 0], [1, 592, 204, 6000, 0, 0, 0], [1, 592, 147, 0, 0, 0, 1], [2, 592, 368, 4900, 2, 1, 0], [0, 593, 93, 0, 0, 1, 1], [2, 593, 351, 0, 0, 0, 1], [2, 593, 367, 3500, 2, 0, 0], [2, 593, 332, 0, 0, 0, 1], [0, 594, 31, 0, 0, 0, 1], [0, 594, 98, 3000, 0, 2, 0], [0, 594, 99, 3000, 0, 2, 0], [1, 594, 203, 6000, 2, 1, 0], [1, 595, 205, 2600, 0, 2, 0], [2, 595, 371, 2100, 0, 2, 0], [2, 595, 366, 0, 0, 0, 1], [2, 596, 350, 0, 0, 1, 1], [0, 597, 48, 0, 0, 1, 1], [1, 597, 127, 0, 1, 1, 1], [1, 597, 154, 0, 1, 0, 1], [2, 597, 370, 2100, 0, 2, 0], [0, 598, 6, 0, 1, 1, 1], [0, 598, 37, 0, 1, 0, 1], [0, 598, 94, 0, 0, 0, 1], [1, 598, 162, 0, 0, 1, 1], [1, 598, 148, 12800, 1, 1, 0], [2, 598, 316, 0, 0, 1, 1], [2, 598, 345, 10500, 1, 1, 0], [0, 599, 77, 0, 0, 1, 1], [0, 599, 17, 15000, 1, 1, 0], [1, 599, 187, 0, 0, 1, 1], [2, 600, 313, 0, 1, 0, 1], [0, 601, 5, 3000, 2, 1, 0], [1, 601, 126, 2600, 2, 1, 0], [2, 602, 340, 2100, 2, 1, 0], [0, 603, 73, 0, 0, 1, 1], [0, 604, 100, 3000, 0, 2, 0], [1, 604, 181, 0, 0, 1, 1], [1, 604, 166, 15300, 1, 0, 0], [1, 604, 207, 2600, 0, 2, 0], [0, 605, 47, 18000, 1, 0, 0], [0, 606, 101, 3000, 0, 2, 0], [1, 606, 206, 2600, 0, 2, 0], [2, 606, 324, 12600, 1, 0, 0], [1, 608, 130, 0, 1, 1, 1], [2, 608, 364, 0, 1, 0, 1], [1, 609, 192, 0, 0, 0, 1], [0, 610, 84, 0, 0, 0, 1], [0, 610, 10, 0, 1, 1, 1], [0, 610, 102, 9700, 1, 0, 0], [1, 610, 208, 8200, 1, 0, 0], [0, 611, 92, 0, 1, 0, 1], [1, 611, 210, 2600, 0, 2, 0], [2, 611, 372, 6800, 1, 0, 0], [0, 612, 103, 3000, 0, 2, 0], [1, 612, 209, 0, 1, 0, 1], [0, 613, 60, 0, 1, 1, 1], [0, 613, 104, 3000, 0, 2, 0], [1, 613, 170, 0, 1, 1, 1], [1, 613, 211, 2600, 0, 2, 0], [2, 613, 373, 2100, 0, 2, 0], [1, 614, 198, 0, 0, 0, 1], [0, 615, 87, 0, 0, 0, 1], [0, 615, 100, 0, 0, 1, 1], [1, 615, 206, 0, 0, 1, 1], [2, 616, 333, 0, 0, 0, 1], [2, 616, 358, 0, 0, 0, 1], [0, 617, 37, 0, 1, 1, 1], [1, 617, 200, 0, 0, 0, 1], [1, 617, 194, 0, 0, 0, 1], [0, 618, 105, 10000, 1, 0, 0], [1, 618, 172, 0, 0, 0, 1], [1, 618, 210, 0, 0, 0, 1], [0, 619, 6, 0, 1, -1, 1], [0, 619, 62, 0, 0, 0, 1], [0, 619, 103, 0, 0, 0, 1], [0, 619, 94, 0, 0, 0, 1], [0, 619, 86, 0, 0, 0, 1], [1, 619, 154, 0, 1, 1, 1], [1, 619, 207, 34000, 0, 0, 0], [2, 619, 374, 7000, 1, 0, 0], [0, 620, 35, 18000, 1, 1, 0], [0, 620, 101, 40000, 0, 0, 0], [0, 620, 104, 0, 0, 0, 1], [1, 620, 211, 0, 0, 0, 1], [2, 620, 313, 0, 1, 1, 1], [2, 620, 366, 0, 0, 0, 1], [0, 621, 93, 0, 0, 1, 1], [2, 621, 335, 12600, 1, 1, 0], [1, 622, 133, 0, 4, -1, 1], [2, 622, 319, 0, 4, -1, 1], [2, 623, 350, 56000, 0, 1, 0], [0, 624, 13, 0, 4, -1, 1], [1, 624, 162, 68000, 0, 0, 0], [0, 625, 106, 3000, 0, 2, 0], [0, 625, 107, 7000, 0, 0, 0], [2, 625, 356, 0, 0, 0, 1], [0, 626, 79, 0, 0, 0, 1], [0, 626, 48, 80000, 0, 0, 0], [0, 626, 77, 80000, 0, 1, 0], [2, 626, 316, 56000, 0, 0, 0], [1, 627, 212, 6000, 0, 0, 0], [1, 627, 193, 0, 0, 0, 1], [2, 628, 375, 4900, 0, 0, 0], [1, 629, 128, 0, 3, 1, 1], [1, 630, 210, 0, 0, 0, 1], [2, 630, 375, 0, 0, 0, 1], [0, 631, 59, 0, 0, 0, 1], [0, 631, 8, 0, 3, 1, 1], [1, 631, 212, 0, 0, 0, 1], [0, 632, 107, 0, 0, 0, 1], [0, 632, 31, 0, 0, 0, 1], [0, 632, 103, 0, 0, 0, 1], [1, 632, 206, 0, 0, 1, 1], [2, 632, 332, 0, 0, 0, 1], [2, 632, 376, 0, 0, 0, 1], [0, 633, 100, 0, 0, 1, 1], [1, 633, 169, 0, 0, 0, 1], [0, 634, 101, 0, 0, 1, 1], [1, 634, 207, 0, 0, 1, 1], [2, 638, 351, 0, 0, 1, 1], [0, 639, 21, 5000, 2, 1, 0], [0, 639, 108, 3000, 0, 2, 0], [1, 639, 139, 4200, 2, 1, 0], [1, 639, 154, 0, 1, 0, 1], [0, 640, 37, 0, 1, 0, 1], [2, 640, 313, 0, 1, 0, 1], [2, 640, 377, 7000, 1, 0, 0], [0, 641, 51, 0, 0, 1, 1], [0, 641, 47, 18000, 1, 0, 0], [0, 641, 109, 10000, 1, 0, 0], [1, 642, 166, 15300, 1, 0, 0], [2, 642, 359, 0, 0, 0, 1], [0, 643, 87, 0, 0, 0, 1], [2, 644, 379, 5600, 3, 3, 0], [2, 645, 333, 0, 0, 0, 1], [0, 646, 12, 0, 1, 1, 0], [1, 646, 187, 0, 0, 1, 1], [1, 646, 214, 2600, 0, 2, 0], [2, 646, 378, 0, 1, 1, 0], [2, 646, 366, 0, 0, 0, 1], [0, 647, 60, 0, 0, -1, 1], [0, 647, 77, 0, 0, 1, 1], [0, 647, 94, 0, 0, 0, 1], [0, 647, 62, 0, 0, 0, 1], [0, 647, 110, 8000, 3, 3, 0], [1, 647, 200, 0, 0, 0, 1], [1, 647, 172, 0, 0, 0, 1], [1, 647, 216, 6800, 1, 3, 0], [0, 648, 111, 3000, 0, 2, 0], [0, 648, 112, 5000, 0, 1, 0], [1, 648, 132, 0, 1, 1, 0], [1, 648, 213, 6800, 3, 3, 0], [2, 648, 382, 2100, 0, 2, 0], [0, 649, 113, 8000, 1, 3, 0], [0, 649, 114, 7000, 0, 0, 0], [1, 649, 215, 4200, 0, 1, 0], [1, 649, 219, 2600, 0, -1, 0], [0, 650, 84, 0, 0, 0, 1], [0, 650, 115, 3000, 0, 2, 0], [0, 650, 116, 3000, 0, -1, 0], [1, 650, 217, 6000, 0, 0, 0], [1, 651, 218, 2600, 0, 2, 0], [1, 651, 220, 8500, 1, 0, 0], [2, 651, 380, 2100, 0, 2, 0], [2, 651, 381, 3500, 0, 1, 0], [2, 652, 355, 0, 0, 0, 1], [2, 652, 383, 2100, 0, -1, 0], [2, 652, 367, 3500, 2, 1, 0], [0, 653, 117, 10000, 1, 0, 0], [1, 653, 152, 15300, 1, -1, 0], [1, 653, 207, 0, 0, 1, 1], [2, 653, 385, 0, 0, 1, 1], [0, 654, 35, 18000, 1, -1, 0], [2, 654, 384, 7000, 1, 0, 0], [0, 655, 101, 0, 0, 1, 1], [0, 655, 21, 5000, 2, 1, 0], [1, 656, 139, 4200, 2, 1, 0], [2, 656, 386, 0, 0, -1, 1], [0, 657, 114, 0, 0, -1, 1], [0, 659, 13, 0, 4, 0, 1], [0, 659, 8, 39900, 3, 1, 0], [1, 659, 217, 0, 0, -1, 1], [1, 659, 220, 0, 1, 0, 1], [1, 659, 210, 0, 0, 0, 1], [0, 660, 117, 0, 1, 0, 1], [1, 660, 133, 0, 4, 0, 1], [1, 660, 221, 2600, 0, 2, 0], [1, 660, 214, 0, 0, 1, 1], [2, 660, 387, 2100, 0, 2, 0], [2, 660, 363, 11900, 1, 0, 0], [0, 661, 118, 3000, 0, 2, 0], [0, 661, 111, 0, 0, 1, 1], [0, 661, 103, 0, 0, 0, 1], [0, 661, 91, 17000, 1, 0, 0], [1, 661, 222, 10200, 4, 0, 0], [2, 661, 358, 0, 0, -1, 1], [0, 662, 119, 12000, 4, 0, 0], [0, 664, 86, 0, 0, -1, 1], [0, 664, 115, 0, 0, -1, 1], [0, 664, 37, 0, 1, 0, 1], [1, 664, 154, 0, 1, 0, 1], [2, 664, 376, 0, 0, 0, 1], [1, 666, 218, 0, 0, -1, 1], [2, 666, 384, 0, 1, 0, 1], [0, 667, 117, 0, 1, 0, 1], [0, 667, 120, 10000, 1, 0, 0], [1, 667, 220, 0, 1, 0, 1], [0, 668, 119, 40000, 1, 0, 0], [0, 668, 114, 0, 0, -1, 1], [0, 668, 21, 5000, 0, -1, 0], [1, 668, 223, 8500, 1, 0, 0], [2, 668, 388, 28000, 1, 0, 0]], "end": 668, "settings": {"0": {"top": 20, "days": 90}, "1": {"top": 20, "days": 90}, "2": {"top": 20, "days": 90}, "all": {"top": 20, "days": 90}}, "theme": 0, "themes": ["Navy", "Blue", "Yellow", "Coral", "Strawberry", "Red", "Green"]};
+(function(){
+ const DAY=86400000;
+ const qs={};new URLSearchParams(location.search).forEach((v,k)=>qs[k]=v);
+ const norm=s=>String(s||'').replace(/[\u3041-\u3096]/g,c=>String.fromCharCode(c.charCodeAt(0)+0x60)).replace(/[\s　]/g,'');
+ const f=t=>{const x=new Date(t+9*3600000);return x.getUTCFullYear()+'/'+(x.getUTCMonth()+1)+'/'+x.getUTCDate()};
+ const tel=i=>String((i*7919+1234)%10000).padStart(4,'0');
+ function search(q){q=norm(q);if(q.length<2)return[];const num=/^\d{2,4}$/.test(q);
+  const hits=__D.cust.map((c,i)=>({c,i})).filter(o=>num?tel(o.i).indexOf(q)>=0:norm(o.c[0]).indexOf(q)>=0)
+   .sort((a,b)=>(norm(b.c[0]).indexOf(q)===0)-(norm(a.c[0]).indexOf(q)===0)).slice(0,6);
+  return hits.map(o=>{let v=0,last=-1,menu='';__D.rows.forEach(r=>{if(r[2]===o.i){v++;if(r[1]>=last){last=r[1];menu=__D.menus[r[4]]}}});
+   return{id:o.c[3],name:o.c[0],tel4:tel(o.i),age:o.c[1],store:__D.stores[o.c[2]]||'',visits:v,last:last>=0?f(__D.base+last*DAY):'',menu}})}
+ window.google={script:{url:{getLocation:cb=>cb({parameter:qs})},run:new Proxy({},{get(t,k){
+  const o={s:()=>{},f:()=>{}};const p=new Proxy({},{get(_,m){
+   if(m==='withSuccessHandler')return fn=>{o.s=fn;return p};
+   if(m==='withFailureHandler')return fn=>{o.f=fn;return p};
+   return (...a)=>setTimeout(()=>{if(m==='getData')o.s(JSON.parse(JSON.stringify(__D)));
+     else if(m==='searchCustomer')o.s(search(a[0]));else o.s({ok:true})},30)}});
+  return p[k]}})}};
+})();
+</script>
+<script>
+let D=null;
+const TH=[
+ {n:"Navy",bg:"#F5F7FA",main:"#002D6B",acc:"#0B84CF",pale:"#E8EEF7",ink:"#1E2433",line:"#E0E5EE",c:["#002D6B","#0B84CF","#FF5A5F","#B8BEC8"]},
+ {n:"Blue",bg:"#F3F8FD",main:"#0B6BC9",acc:"#2E9BEA",pale:"#E2F0FC",ink:"#172B40",line:"#D7E6F5",c:["#0B6BC9","#2E9BEA","#7CC0F5","#B9DEFB"]},
+ {n:"Yellow",bg:"#F6F7FA",main:"#1F2A44",acc:"#F2C200",pale:"#EEF1F6",ink:"#1F2A44",line:"#E2E5EC",c:["#E5B400","#1F2A44","#F7D84A","#FBE9A6"],band:"#F5C800",bandInk:"#1F2A44",tabsBg:"rgba(31,42,68,.10)",onAcc:"#1F2A44"},
+ {n:"Coral",bg:"#F5F8F9",main:"#2D6074",acc:"#E07A7A",pale:"#E8F0F3",ink:"#22323A",line:"#DDE6EA",c:["#2D6074","#528CA6","#F28C8C","#F2C9A8"]},
+ {n:"Strawberry",bg:"#F4F8F7",main:"#00403F",acc:"#E0559C",pale:"#E4F1EE",ink:"#1C2B2A",line:"#DAE6E3",c:["#00403F","#009B77","#EF5FA7","#C9CDD2"]},
+ {n:"Red",bg:"#F7F8FB",main:"#C9392A",acc:"#4E8BE0",pale:"#FBECE9",ink:"#2B2B2B",line:"#ECE3E1",c:["#E04634","#FFB54D","#5E9BEF","#9CCBFF"]},
+ {n:"Green",bg:"#F4F8F5",main:"#00512F",acc:"#1E9B5E",pale:"#E5F3EA",ink:"#1A2A21",line:"#D9E8DE",c:["#002B1A","#1E9B5E","#53C47A","#8AF59A"]}
+];
+let BASE=0;const DAY=864e5;
+const toDate=n=>new Date(BASE+n*DAY);
+const yen=n=>Math.round(n).toLocaleString("ja-JP");
+const md=n=>{const d=toDate(n);return (d.getUTCMonth()+1)+"/"+d.getUTCDate()};
+const mdy=n=>{const d=toDate(n);return (d.getUTCFullYear()!=toDate(D.end).getUTCFullYear()?d.getUTCFullYear()+"/":"")+(d.getUTCMonth()+1)+"/"+d.getUTCDate()};
+const ymd=n=>{const d=toDate(n);return d.getUTCFullYear()+"/"+(d.getUTCMonth()+1)+"/"+d.getUTCDate()};
+const cols=["var(--c1)","var(--c2)","var(--c3)","var(--c4)"];
+// rows: [store, day, cust, amt, menu, ch, ticket]
+let R=[],MONTHS=[],WEEKS=[];
+function prep(){
+  BASE=D.base;
+  R=D.rows.map(r=>{const d=toDate(r[1]);const dow=(d.getUTCDay()+6)%7;return {s:r[0],n:r[1],c:r[2],a:r[3],m:r[4],ch:r[5],tk:r[6],mk:d.getUTCFullYear()*100+d.getUTCMonth()+1,wk:r[1]-dow}});
+  const FIRST={};R.forEach(r=>{if(FIRST[r.c]===undefined)FIRST[r.c]=r.n});
+  R.forEach(r=>r.nw=FIRST[r.c]===r.n);
+  MONTHS=[...new Set(R.map(r=>r.mk))].sort((a,b)=>a-b);
+  WEEKS=[...new Set(R.map(r=>r.wk))].sort((a,b)=>a-b);
+}
+let st={store:-1,unit:"m",per:null,cmp:"prev",theme:0,lf:"royal"};
+const cfgOf=s=>(s<0?D.settings.all:D.settings[s])||{top:20,days:90};
+const cfg=()=>cfgOf(st.store);
+const pk=r=>st.unit=="m"?r.mk:r.wk;
+const plabel=p=>st.unit=="m"?`${Math.floor(p/100)}年${p%100}月`:`${md(p)}〜${md(p+6)}の週`;
+const pshort=p=>st.unit=="m"?`${p%100}月`:md(p);
+const prevP=p=>st.unit=="m"?(p%100==1?(Math.floor(p/100)-1)*100+12:p-1):p-7;
+const yoyP=p=>st.unit=="m"?p-100:p-364;
+const cmpP=p=>st.cmp=="prev"?prevP(p):yoyP(p);
+const rowsS=()=>st.store<0?R:R.filter(r=>r.s==st.store);
+function agg(rs){const o={};rs.forEach(r=>{const k=pk(r);const a=o[k]||(o[k]={sales:0,v:0,nw:0,tk:0});a.sales+=r.a;a.v++;if(r.nw)a.nw++;if(r.tk)a.tk++});return o}
+function stat(a){if(!a)return null;return {...a,unit:a.v?a.sales/a.v:0,rep:a.v?(a.v-a.nw)/a.v*100:0}}
+function delta(cur,old){if(!old||!old)return "";const p=(cur-old)/old*100;if(!isFinite(p))return "";const s=Math.round(p);return `<span class="dl ${s>=0?"p":"m"}">${s>=0?"+":"−"}${Math.abs(s)}%</span>`}
+const cmpName=()=>st.cmp=="prev"?(st.unit=="m"?"前月比":"前週比"):(st.unit=="m"?"前年同月比":"前年同週比");
+// 比較は「比較先の期間にもデータがある店舗」だけで計算（既存店ベース）
+function pair(p,q){const all=rowsS();const ss=new Set(all.filter(r=>pk(r)==q).map(r=>r.s));if(!ss.size)return [null,null];const a=agg(all.filter(r=>ss.has(r.s)));return [stat(a[p]),stat(a[q])]}
+const goalOf=s=>s<0?D.goals.reduce((a,b)=>a+b,0):D.goals[s];
+// customers
+function customers(store){
+  const m={};R.forEach(r=>{if(store>=0&&r.s!=store)return;const c=m[r.c]||(m[r.c]={id:r.c,s:r.s,v:0,ltv:0,first:r.n,last:r.n,ch:-1,menu:{}});c.v++;c.ltv+=r.a;c.last=r.n;if(c.ch<0&&r.ch>=0)c.ch=r.ch;c.menu[r.m]=(c.menu[r.m]||0)+1});
+  const a=Object.values(m).sort((x,y)=>y.ltv-x.ltv);
+  const k=cfgOf(store);const cut=Math.max(1,Math.ceil(a.length*k.top/100));
+  a.forEach((c,i)=>{c.rank=i+1;c.days=D.end-c.last;c.churn=c.v>=2&&c.days>=k.days;c.follow=i<cut&&c.days>=k.days;c.name=D.cust[c.id][0];c.age=D.cust[c.id][1]||"—";c.top=D.menus[+Object.entries(c.menu).sort((x,y)=>y[1]-x[1])[0][0]]});
+  return a;
+}
+
+function setTheme(k){st.theme=k;const t=TH[k]||TH[0],r=document.documentElement.style;
+  r.setProperty("--bg",t.bg);r.setProperty("--main",t.main);r.setProperty("--acc",t.acc);r.setProperty("--pale",t.pale);r.setProperty("--ink",t.ink);r.setProperty("--line",t.line);
+  t.c.forEach((c,i)=>r.setProperty("--c"+(i+1),c));
+  r.setProperty("--band",t.band||t.main);r.setProperty("--bandInk",t.bandInk||"#fff");r.setProperty("--tabsBg",t.tabsBg||"rgba(255,255,255,.14)");r.setProperty("--onAcc",t.onAcc||"#fff");
+  document.getElementById("sws").innerHTML=TH.map((t2,k2)=>`<button class="sw ${k2==k?"on":""}" onclick="setTheme(${k2})">${t2.c.map(c=>`<i style="background:${c}"></i>`).join("")}${k2+1}. ${t2.n}</button>`).join("");}
+function setPos(p){st.pos=p;document.body.classList.toggle("side",p=="side");try{localStorage.setItem("dash-pos",p)}catch(e){}
+  document.querySelectorAll("#c-pos button").forEach(b=>b.classList.toggle("on",b.dataset.p==p))}
+function buildCtrl(){
+  document.getElementById("c-store").innerHTML=[`<button data-s="-1">全店</button>`,...D.stores.map((n,i)=>`<button data-s="${i}">${n}</button>`)].join("");
+  document.querySelectorAll("#c-store button").forEach(b=>{b.classList.toggle("on",+b.dataset.s==st.store);b.onclick=()=>{st.store=+b.dataset.s;buildCtrl();renderAll()}});
+  document.querySelectorAll("#c-unit button").forEach(b=>{b.classList.toggle("on",b.dataset.u==st.unit);b.onclick=()=>{if(st.unit!=b.dataset.u){st.unit=b.dataset.u;st.per=null}buildCtrl();renderAll()}});
+  document.getElementById("cmp-prev").textContent=st.unit=="m"?"前月":"前週";
+  document.getElementById("cmp-yoy").textContent=st.unit=="m"?"前年同月":"前年同週";
+  document.querySelectorAll("#c-cmp button").forEach(b=>{b.classList.toggle("on",b.dataset.c==st.cmp);b.onclick=()=>{st.cmp=b.dataset.c;buildCtrl();renderAll()}});
+  const ps=(st.unit=="m"?MONTHS:WEEKS.slice(-26)).slice().reverse();
+  if(st.per==null||!ps.includes(st.per))st.per=ps[0];
+  const sel=document.getElementById("c-per");sel.innerHTML=ps.map(p=>`<option value="${p}" ${p==st.per?"selected":""}>${plabel(p)}</option>`).join("");
+  sel.onchange=()=>{st.per=+sel.value;renderAll()};
+}
+
+function renderDash(){
+  document.getElementById("r-top").textContent=cfg().top+"％";document.getElementById("r-days").textContent=cfg().days+"日以上";
+  const rs=rowsS(),A=agg(rs),p=st.per,cur=stat(A[p])||{sales:0,v:0,nw:0,tk:0,unit:0,rep:0};
+  const [pc,old]=pair(p,cmpP(p));const cn=cmpName();
+  const dd=(k)=>{if(!pc||!old)return "";const x=delta(pc[k],old[k]);return x?x+cn:""};
+  document.getElementById("k1l").textContent=`売上（${plabel(p)}）`;
+  document.getElementById("k1").innerHTML=yen(cur.sales)+"<small>円</small>";
+  const bar=document.getElementById("k1b");
+  if(st.unit=="m"){bar.classList.remove("hide");const g=goalOf(st.store);bar.firstElementChild.style.width=Math.min(100,cur.sales/g*100)+"%";document.getElementById("k1d").innerHTML=dd('sales')+`　目標${g/10000}万円の${Math.round(cur.sales/g*100)}%`}
+  else{bar.classList.add("hide");document.getElementById("k1d").innerHTML=dd('sales')}
+  document.getElementById("k2").innerHTML=cur.v+"<small>件</small>";document.getElementById("k2d").innerHTML=dd('v')+`　回数券の消化 ${cur.tk}件`;
+  document.getElementById("k3").innerHTML=cur.nw+"<small>名</small>";document.getElementById("k3d").innerHTML=dd('nw');
+  document.getElementById("k4").innerHTML=yen(cur.unit)+"<small>円</small>";document.getElementById("k4d").innerHTML=dd('unit')+`　リピート率 ${Math.round(cur.rep)}%`;
+
+  // store comparison
+  const sc=document.getElementById("storecmp");
+  if(st.store<0){sc.classList.remove("hide");
+    document.getElementById("sc-note").textContent=`${plabel(p)}｜比較は${cn}。全店の比較は、比べる期間にもデータがある店舗だけで計算しています`;
+    document.getElementById("tb-sc").innerHTML=D.stores.map((n,i)=>{const a=agg(R.filter(r=>r.s==i)),c=stat(a[p]),o=stat(a[cmpP(p)]);const fol=customers(i).filter(x=>x.follow).length;
+      if(!c)return `<tr><td><b>${n}</b></td><td colspan="8" style="color:var(--muted)">この期間の記録なし</td></tr>`;
+      return `<tr><td><b>${n}</b></td><td class="r"><b>${yen(c.sales)}円</b></td><td class="r">${o?delta(c.sales,o.sales):""}</td><td class="r">${st.unit=="m"?Math.round(c.sales/D.goals[i]*100)+"%":""}</td><td class="r">${c.v}件</td><td class="r">${c.nw}名</td><td class="r">${Math.round(c.rep)}%</td><td class="r">${yen(c.unit)}円</td><td class="r">${fol?`<span class="tag w">${fol}名</span>`:"—"}</td></tr>`}).join("");
+  }else sc.classList.add("hide");
+
+  // sales chart
+  const allP=st.unit=="m"?MONTHS:WEEKS,idx=allP.indexOf(p),n=st.unit=="m"?10:12;
+  const ps=allP.slice(Math.max(0,idx-n+1),idx+1);
+  const showY=st.cmp=="yoy";
+  const vals=ps.map(x=>A[x]?A[x].sales:0),yv=ps.map(x=>showY&&A[yoyP(x)]?A[yoyP(x)].sales:0);
+  const g=st.unit=="m"?goalOf(st.store):0;
+  const max=Math.max(...vals,...yv,g)*1.12||1;
+  const W=640,H=260,pl=52,pb=28,pt=12,bw=(W-pl-10)/ps.length,y=v=>pt+(H-pt-pb)*(1-v/max);
+  const step=max>2e6?5e5:max>8e5?2e5:max>3e5?1e5:5e4;
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%">`;
+  for(let v=0;v<=max;v+=step)s+=`<line x1="${pl}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pl-8}" y="${y(v)+4}" font-size="11" text-anchor="end" fill="var(--muted)">${v/10000}万</text>`;
+  ps.forEach((x,i)=>{const bx=pl+i*bw;
+    if(showY&&yv[i])s+=`<rect x="${bx+bw*.14}" y="${y(yv[i])}" width="${bw*.34}" height="${y(0)-y(yv[i])}" rx="5" fill="var(--c4)" class="tipb" data-tip="前年 ${plabel(yoyP(x))}：${yen(yv[i])}円"></rect>`;
+    const w=showY?bw*.34:bw*.6,xx=showY?bx+bw*.5:bx+bw*.2;
+    s+=`<rect x="${xx}" y="${y(vals[i])}" width="${w}" height="${y(0)-y(vals[i])}" rx="5" fill="${x==p?"var(--acc)":"var(--c1)"}" class="tipb" data-tip="${plabel(x)}：${yen(vals[i])}円"></rect>${vals[i]&&st.unit=="m"?`<text x="${xx+w/2}" y="${y(vals[i])-6}" font-size="11" text-anchor="middle" fill="var(--muted)" style="pointer-events:none">${(vals[i]/10000).toFixed(1)}万</text>`:""}<text x="${bx+bw/2}" y="${H-8}" font-size="${st.unit=="m"?12:10.5}" text-anchor="middle" fill="var(--muted)">${pshort(x)}</text>`});
+  if(g)s+=`<line x1="${pl}" x2="${W}" y1="${y(g)}" y2="${y(g)}" stroke="var(--acc)" stroke-width="2" stroke-dasharray="6 5"/>`;
+  document.getElementById("ch-sales").innerHTML=s+"</svg>";
+  document.getElementById("sales-h").textContent=st.unit=="m"?"月別の売上":"週別の売上";
+  document.getElementById("sales-n").textContent=(g?`点線は目標 ${g/10000}万円。`:"")+"棒をタップ（パソコンはカーソルを合わせる）と金額が出ます";
+  document.getElementById("lg-sales").innerHTML=`<span><i style="background:var(--c1)"></i>売上</span><span><i style="background:var(--acc)"></i>選択中の期間</span>`+(showY?`<span><i style="background:var(--c4)"></i>前年の同じ時期</span>`:"");
+
+  // range rows for breakdowns
+  const set=new Set(ps),rr=rs.filter(r=>set.has(pk(r)));
+  const rangeTxt=`${plabel(ps[0])}〜${plabel(ps[ps.length-1])}`.replace(/の週〜/,"〜");
+  const chc=D.chs.map(()=>0);rr.forEach(r=>{if(r.nw&&r.ch>=0)chc[r.ch]++});
+  const chs=D.chs.map((c,i)=>[c,chc[i],i]).sort((a,b)=>b[1]-a[1]),ct=chc.reduce((a,b)=>a+b,0),cm=Math.max(...chc)||1;
+  document.getElementById("chan-n").textContent=`グラフの期間に初めて来た方の来店経路（人数）`;
+  document.getElementById("ch-chan").innerHTML=chs.map(c=>`<div class="hb"><div>${c[0]}</div><div class="t"><span style="width:${c[1]/cm*100}%;background:${cols[c[2]%4]}"></span></div><div class="n">${c[1]}名 <span style="color:var(--muted);font-weight:400">${ct?Math.round(c[1]/ct*100):0}%</span></div></div>`).join("");
+  // mix
+  const W2=360,H2=220,b2=(W2-30)/ps.length,mx2=Math.max(...ps.map(x=>A[x]?A[x].v:0))*1.1||1,yy=v=>10+(H2-40)*(1-v/mx2);
+  let s2=`<svg viewBox="0 0 ${W2} ${H2}" width="100%"><line x1="26" x2="${W2}" y1="${yy(0)}" y2="${yy(0)}" stroke="var(--line)"/>`;
+  ps.forEach((x,i)=>{const a=A[x]||{v:0,nw:0,tk:0};const parts=[[a.nw,"var(--c2)"],[a.tk,"var(--c1)"],[a.v-a.nw-a.tk,"var(--c4)"]];let base=0,bx=30+i*b2+b2*.15;
+    parts.forEach(([v,c])=>{if(v>0)s2+=`<rect x="${bx}" y="${yy(base+v)}" width="${b2*.7}" height="${yy(base)-yy(base+v)}" fill="${c}" class="tipb" data-tip="${plabel(x)}：${v}件"></rect>`;base+=v});
+    s2+=`<text x="${bx+b2*.35}" y="${H2-12}" font-size="10" text-anchor="middle" fill="var(--muted)">${st.unit=="m"?x%100:md(x)}</text>`});
+  document.getElementById("ch-mix").innerHTML=s2+"</svg>";
+  // menu
+  const ms=D.menus.map((m,i)=>[m,0,i]);rr.forEach(r=>ms[r.m][1]+=r.a);ms.sort((a,b)=>b[1]-a[1]);while(ms.length>1&&ms[ms.length-1][1]==0)ms.pop();const mm=ms[0][1]||1;
+  document.getElementById("menu-n").textContent="グラフの期間の合計";
+  document.getElementById("ch-menu").innerHTML=ms.map((m,i)=>`<div class="mb"><div class="top"><span>${m[0]}</span><b>${(m[1]/10000).toFixed(1)}万円</b></div><div class="t"><span style="width:${m[1]/mm*100}%;background:${cols[i%4]}"></span></div></div>`).join("");
+  // customers
+  const cs=customers(st.store);
+  const ag={};cs.forEach(c=>{if(c.age!="—")ag[c.age]=(ag[c.age]||0)+1});const ak=Object.keys(ag).sort(),am=Math.max(...Object.values(ag));
+  document.getElementById("ch-age").innerHTML=ak.map(a=>`<div class="hb" style="grid-template-columns:44px 1fr 48px"><div>${a}</div><div class="t"><span style="width:${ag[a]/am*100}%;background:var(--c3)"></span></div><div class="n">${ag[a]}名</div></div>`).join("");
+  const showStore=st.store<0;
+  const nm=c=>`<b>${c.name}</b>${c.follow?'<span class="flag">要フォロー</span>':""}${showStore?`<br><span style="font-size:12px;color:var(--muted)">${D.stores[c.s]}</span>`:""}`;
+  document.getElementById("tb-royal").innerHTML=cs.slice(0,10).map((c,i)=>`<tr class="${c.follow?"fl":""}"><td><span class="rk ${i<3?"t":""}">${i+1}</span></td><td>${nm(c)}</td><td class="r"><b>${yen(c.ltv)}円</b></td><td class="r">${c.v}回</td><td>${c.days>=cfg().days?`<span class="tag w">${mdy(c.last)}</span>`:mdy(c.last)}</td></tr>`).join("");
+  const ch=cs.filter(c=>c.churn);
+  document.getElementById("churn-n").textContent=`2回以上来店し、最後の来店から${cfg().days}日以上（${ch.length}名）・LTVの高い順`;
+  document.getElementById("tb-churn").innerHTML=ch.slice(0,10).map(c=>`<tr class="${c.follow?"fl":""}"><td>${nm(c)}</td><td class="r"><span class="tag w">${c.days}日</span></td><td class="r"><b>${yen(c.ltv)}円</b></td><td class="r">${c.v}回</td><td><button class="btn" onclick="toast('LINEの文面案を作成（モック）')">声かけ</button></td></tr>`).join("")||`<tr><td colspan="5" style="color:var(--muted)">該当なし</td></tr>`;
+}
+
+function renderList(){
+  document.querySelectorAll("#l-tabs button").forEach(b=>b.classList.toggle("on",b.dataset.f==st.lf));
+  const cs=customers(st.store),q=document.getElementById("l-q").value.trim();
+  let a=st.lf=="churn"?cs.filter(c=>c.churn):st.lf=="follow"?cs.filter(c=>c.follow):st.lf=="all"?[...cs].sort((x,y)=>x.first-y.first):cs;
+  if(q)a=a.filter(c=>c.name.includes(q));
+  const tot=cs.reduce((s,c)=>s+c.ltv,0),top=cs.slice(0,Math.ceil(cs.length*.2)).reduce((s,c)=>s+c.ltv,0);
+  const sn=st.store<0?"全店":D.stores[st.store];
+  document.getElementById("l-note").textContent=`${sn}｜`+(st.lf=="churn"?`2回以上来店し、最後の来店から${cfg().days}日以上の方 ${a.length}名`:st.lf=="follow"?`LTV上位${cfg().top}%で、最後の来店から${cfg().days}日以上の方 ${a.length}名`:st.lf=="royal"?`全${cs.length}名。上位20%のお客さまで売上の${Math.round(top/tot*100)}%を占めています`:`全${cs.length}名`);
+  document.getElementById("tb-list").innerHTML=a.map((c,i)=>`<tr class="${c.follow?"fl":""}"><td>${st.lf=="royal"&&!q?`<span class="rk ${i<3?"t":""}">${i+1}</span>`:i+1}</td><td><b>${c.name}</b>${c.follow?'<span class="flag">要フォロー</span>':""}</td><td>${D.stores[c.s]}</td><td>${c.age}</td><td>${ymd(c.first)}</td><td>${ymd(c.last)}</td><td class="r">${c.churn?`<span class="tag w">${c.days}日</span>`:c.days+"日"}</td><td class="r">${c.v}回</td><td class="r"><b>${yen(c.ltv)}円</b></td><td>${c.top}</td><td><span class="tag">${c.ch>=0?D.chs[c.ch]:"—"}</span></td></tr>`).join("")||`<tr><td colspan="11" style="color:var(--muted)">該当なし</td></tr>`;
+}
+
+function renderTrend(){
+  const A=agg(rowsS());const sn=st.store<0?"全店":D.stores[st.store];
+  const ps=(st.unit=="m"?MONTHS:WEEKS.slice(-26)).slice().reverse();
+  document.getElementById("tr-h").textContent=st.unit=="m"?"月別の推移":"週別の推移";
+  document.getElementById("tr-n").textContent=`${sn}｜比較は、比べる期間にもデータがある店舗だけで計算しています（既存店ベース）`;
+  document.getElementById("tr-prev").textContent=st.unit=="m"?"前月比":"前週比";
+  document.getElementById("tr-yoy").textContent=st.unit=="m"?"前年同月比":"前年同週比";
+  const mx=Math.max(...ps.map(p=>A[p]?A[p].sales:0))||1;
+  document.getElementById("tb-trend").innerHTML=ps.map(p=>{const c=stat(A[p]);if(!c)return "";const [p1,pr]=pair(p,prevP(p)),[y1,yo]=pair(p,yoyP(p));
+    return `<tr${p==st.per?' style="background:var(--pale)"':""}><td><b>${plabel(p)}</b></td><td class="r"><b>${yen(c.sales)}円</b></td><td style="width:120px"><span class="mini" style="width:${c.sales/mx*100}px"></span></td><td class="r">${pr&&p1?delta(p1.sales,pr.sales):""}</td><td class="r">${yo&&y1?delta(y1.sales,yo.sales):""}</td><td class="r">${c.v}件</td><td class="r">${c.nw}名</td><td class="r">${Math.round(c.rep)}%</td><td class="r">${yen(c.unit)}円</td></tr>`}).join("");
+}
+
+let view="dash";
+function show(v){view=v;["dash","list","trend","input"].forEach(x=>document.getElementById("v-"+x).classList.toggle("hide",x!=v));
+  document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.v==(v=="list"?"dash":v)));
+  document.getElementById("ctrl").classList.toggle("hide",v=="input");document.body.classList.toggle("noctrl",v=="input");window.scrollTo(0,0);renderAll()}
+function openList(f){st.lf=f;document.getElementById("l-q").value="";show("list")}
+function renderAll(){if(view=="dash")renderDash();if(view=="list")renderList();if(view=="trend")renderTrend()}
+function toast(t){const e=document.getElementById("toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),1800)}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>show(b.dataset.v));
+document.querySelectorAll("#l-tabs button").forEach(b=>b.onclick=()=>{st.lf=b.dataset.f;renderList()});
+document.getElementById("l-q").oninput=renderList;
+document.querySelectorAll("#c-pos button").forEach(b=>b.onclick=()=>setPos(b.dataset.p));
+document.getElementById("pvbtn").onclick=()=>document.getElementById("pv").classList.toggle("hide");
+
+/* ---------- 入力画面 ---------- */
+let selCust=null,isNew=false,qTimer=null;
+const $=id=>document.getElementById(id);
+function chips(g,items,on){const el=document.querySelector(`.chips[data-g="${g}"]`);el.innerHTML=items.map((x,i)=>`<button type="button" class="${i==on?"on":""}">${x}</button>`).join("");
+  el.querySelectorAll("button").forEach(b=>b.onclick=()=>{el.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x==b));if(g=="kind")kindChanged()})}
+const chipVal=g=>{const b=document.querySelector(`.chips[data-g="${g}"] button.on`);return b?b.textContent:""};
+function kindChanged(){const t=chipVal("kind")=="消化";$("f-amt").disabled=t;if(t)$("f-amt").value="0"}
+function todayStr(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function buildForm(){
+  $("f-store").innerHTML=D.stores.map(s=>`<option>${s}</option>`).join("");
+  if(st.store>=0)$("f-store").value=D.stores[st.store];
+  $("f-date").value=todayStr();
+  chips("menu",D.options["メニュー"],0);chips("kind",D.kinds,0);chips("method",D.options["支払い方法"],0);chips("ch",D.options["予約経路"],0);
+  $("f-staff").innerHTML=`<option value="">—</option>`+D.options["担当"].map(s=>`<option>${s}</option>`).join("");chips("sex",["女性","男性","その他"],0);
+  resetCust();
+}
+function resetCust(){selCust=null;isNew=false;$("q").value="";$("hits").innerHTML="";$("sel").style.display="none";$("newc").classList.add("hide");$("newbtn").classList.remove("hide");["n-kana","n-tel","f-amt","f-memo"].forEach(i=>$(i).value="");$("n-age").value="";$("f-amt").disabled=false}
+$("q").oninput=e=>{clearTimeout(qTimer);const v=e.target.value.trim();if(v.length<2){$("hits").innerHTML="";return}
+  qTimer=setTimeout(()=>call("searchCustomer",v).then(list=>{
+    $("hits").innerHTML=list.length?list.map((c,i)=>`<button type="button" class="hitbtn" data-i="${i}"><b>${c.name}</b> 様（下4桁 ${c.tel4}）｜${c.store}｜来店 ${c.visits}回・前回 ${c.last||"—"} ${c.menu}</button>`).join(""):`<div class="note" style="margin:8px 0 0">見つかりません。「新しいお客さま」から登録してください</div>`;
+    $("hits").querySelectorAll(".hitbtn").forEach(b=>b.onclick=()=>{const c=list[+b.dataset.i];selCust=c;isNew=false;$("hits").innerHTML="";$("newc").classList.add("hide");
+      $("sel").style.display="block";$("sel").innerHTML=`<b>${c.name}</b> 様（下4桁 ${c.tel4}）｜来店 ${c.visits+1}回目になります・前回 ${c.last||"—"} ${c.menu}　<a href="#" id="unsel">変更</a>`;
+      $("unsel").onclick=ev=>{ev.preventDefault();resetCust()}})
+  }),300)};
+$("newbtn").onclick=()=>{selCust=null;isNew=true;$("sel").style.display="none";$("hits").innerHTML="";$("newc").classList.remove("hide");$("newbtn").classList.add("hide");const v=$("q").value.trim();if(v&&!/^\d+$/.test(v))$("n-kana").value=v;if(/^\d{4}$/.test(v))$("n-tel").value=v};
+$("save").onclick=()=>{
+  if(!selCust&&!isNew){toast("お客さまを選ぶか「新しいお客さま」を押してください");return}
+  if(isNew&&!$("n-kana").value.trim()){toast("お名前（カナ）を入れてください");return}
+  const kind=chipVal("kind");
+  if(kind!="消化"&&!$("f-amt").value.trim()){toast("金額を入れてください");return}
+  const p={store:$("f-store").value,date:$("f-date").value,custId:selCust?selCust.id:null,
+    newCust:isNew?{kana:$("n-kana").value.trim(),tel4:$("n-tel").value.trim(),age:$("n-age").value,sex:chipVal("sex")}:null,
+    menu:chipVal("menu"),kind,amount:$("f-amt").value,method:chipVal("method"),ch:chipVal("ch"),staff:$("f-staff").value,memo:$("f-memo").value.trim()};
+  $("save").disabled=true;
+  call("saveVisit",p).then(()=>{toast("記録しました");resetCust();return load(true)}).catch(e=>toast("保存できませんでした："+(e&&e.message||e))).finally(()=>$("save").disabled=false);
+};
+
+
+/* ---------- グラフのツールチップ（タップ・ホバー両対応） ---------- */
+(function(){const tip=document.getElementById("tip");let hideT=null;
+  function show(el,x,y){tip.textContent=el.getAttribute("data-tip");tip.style.left=x+"px";tip.style.top=y+"px";tip.classList.add("on");clearTimeout(hideT)}
+  function hide(){tip.classList.remove("on")}
+  document.addEventListener("pointerover",e=>{const el=e.target.closest&&e.target.closest(".tipb");if(el&&e.pointerType==="mouse"){const r=el.getBoundingClientRect();show(el,r.left+r.width/2,r.top)}});
+  document.addEventListener("pointerout",e=>{if(e.pointerType==="mouse"&&e.target.closest&&e.target.closest(".tipb"))hide()});
+  document.addEventListener("click",e=>{const el=e.target.closest&&e.target.closest(".tipb");if(el){const r=el.getBoundingClientRect();show(el,r.left+r.width/2,r.top);hideT=setTimeout(hide,2500)}else hide()});
+  window.addEventListener("scroll",hide,{passive:true});
+})();
+
+/* ---------- サーバー呼び出し ---------- */
+function call(fn,...args){return new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...args))}
+function load(keep){
+  return call("getData").then(d=>{
+    D=d;prep();
+    if(!keep){let th=D.theme||0;setTheme(th);
+      try{google.script.url.getLocation(loc=>{const v=parseInt(loc.parameter.theme,10);if(v>=1&&v<=7)setTheme(v-1)})}catch(e){}}
+    const last=toDate(D.end);
+    $("subt").textContent=`${D.stores.length}店舗｜データ基準日 ${last.getUTCFullYear()}/${last.getUTCMonth()+1}/${last.getUTCDate()}`;
+    if(!keep)buildForm();
+    buildCtrl();renderAll();$("loading").style.display="none";
+  }).catch(e=>{$("loading").textContent="読み込みに失敗しました："+(e&&e.message||e)});
+}
+let sp="top";try{sp=localStorage.getItem("dash-pos")||"top"}catch(e){}setPos(sp=="side"?"side":"top");
+load(false);
+</script>
+</body>
+</html>
